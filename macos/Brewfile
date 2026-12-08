@@ -55,7 +55,7 @@ when :personal
   cask 'conjuror-app/tap/conjuror@alpha'
   cask 'discord'
   cask 'keyboardcleantool'
-  cask 'postico'
+  # cask 'postico'
   cask 'rekordbox'
   cask 'soundsource'
   cask 't3-code@nightly'
