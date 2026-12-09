@@ -205,6 +205,10 @@ EOF
 }
 
 host=$1
+# A shell opened before Homebrew was installed does not have it on PATH yet.
+if ! command -v brew >/dev/null && [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
 require_command restic "run backups"
 
 log "Setting up backups on ${host}"
