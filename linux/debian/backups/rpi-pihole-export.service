@@ -1,0 +1,8 @@
+[Unit]
+Description=Export a Pi-hole Teleporter archive for backup
+After=pihole-FTL.service
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/local/sbin/rpi-pihole-export

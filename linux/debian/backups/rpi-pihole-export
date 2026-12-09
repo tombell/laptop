@@ -1,0 +1,27 @@
+#!/usr/bin/python3
+import grp
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import zipfile
+
+destination = Path("/var/lib/rpi-backup")
+with tempfile.TemporaryDirectory(prefix=".teleporter-", dir=destination) as work:
+    work = Path(work)
+    subprocess.run(["/usr/bin/pihole-FTL", "--teleporter"], cwd=work, check=True)
+    archives = list(work.glob("*.zip"))
+    if len(archives) != 1:
+        raise RuntimeError("Expected one Pi-hole Teleporter archive")
+    archive = archives[0]
+    with zipfile.ZipFile(archive) as exported:
+        names = exported.namelist()
+        if not any(name.rsplit("/", 1)[-1] == "pihole.toml" for name in names):
+            raise RuntimeError("Teleporter archive did not include pihole.toml")
+        if not any(name.rsplit("/", 1)[-1] == "gravity.db" for name in names):
+            raise RuntimeError("Teleporter archive did not include gravity.db")
+        if exported.testzip() is not None:
+            raise RuntimeError("Teleporter archive failed its ZIP integrity check")
+    os.chown(archive, 0, grp.getgrnam("pi").gr_gid)
+    archive.chmod(0o640)
+    archive.replace(destination / "teleporter.zip")
