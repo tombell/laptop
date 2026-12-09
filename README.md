@@ -63,7 +63,7 @@ It reads these items from the `Backups` vault (set `BACKUP_1PASSWORD_VAULT` to u
 | `Backblaze B2 App Key` | `Key ID`, `Application key` | Pyra and Brighid |
 | `Backup health checks` | `Brighid T5`, `Brighid B2`, `Pi` (Pigeon ping URLs) | Brighid |
 
-The checks need Brighid's T5 mounted and unlocked, SSH from Pyra to `brighid.local`, and SSH from Brighid to `pi@rpi.local`. On the Pi, `./setup debian rpi` installs the daily Pi-hole Teleporter export. Pi-hole and Homebridge, with its daily instance backups, must be set up separately.
+The jobs connect to `brighid.local` (from Pyra) and `rpi.local` (from Brighid) with strict host key checking. When a host is missing from `~/.ssh/known_hosts`, setup shows its ED25519 fingerprint and asks before trusting it; compare it with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on that host. The checks need Brighid's T5 mounted and unlocked, SSH from Pyra to `brighid.local`, and SSH from Brighid to `pi@rpi.local`. On the Pi, `./setup debian rpi` installs the daily Pi-hole Teleporter export. Pi-hole and Homebridge, with its daily instance backups, must be set up separately.
 
 ### Sign in to 1Password
 

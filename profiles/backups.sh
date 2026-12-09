@@ -8,6 +8,7 @@ vault=${BACKUP_1PASSWORD_VAULT:-Backups}
 
 # Each secret is "<1Password item>/<field>|<file under $HOME>".
 # Each job is "<LaunchAgent label>|<hour>|<script in ~/.local/bin> [args]".
+# Each SSH host is one the jobs connect to with strict host key checking.
 # Each check is a command that must succeed once the backups can run.
 case "${1:-}" in
 brighid)
@@ -27,6 +28,7 @@ brighid)
     "local.brighid-backup|3|brighid-backup"
     "local.rpi-backup|6|rpi-backup"
   )
+  ssh_hosts=(rpi.local)
   checks=(
     "brighid-backup-b2 cat config"
     "brighid-backup cat config"
@@ -46,6 +48,7 @@ pyra)
     "local.pyra-backup|18|pyra-backup"
     "local.pyra-backup-t5|19|pyra-backup --t5"
   )
+  ssh_hosts=(brighid.local)
   checks=(
     "pyra-backup cat config"
     "pyra-backup --t5 cat config"
@@ -86,6 +89,39 @@ install_secrets() {
       mv "$file.tmp" "$file"
     )
   done
+}
+
+trust_host_key() {
+  local host=$1 known_hosts="$HOME/.ssh/known_hosts" scanned answer
+
+  if ssh-keygen -F "$host" -f "$known_hosts" >/dev/null 2>&1; then
+    log "$host is already in known_hosts"
+    return
+  fi
+
+  if ! scanned=$(ssh-keyscan -T 5 -t ed25519 "$host" 2>/dev/null) || [[ -z "$scanned" ]]; then
+    printf 'Warning: %s did not answer; add its host key later\n' "$host" >&2
+    return
+  fi
+  if ! (exec </dev/tty) 2>/dev/null; then
+    printf 'Warning: %s is not in known_hosts; rerun setup from a terminal to trust it\n' "$host" >&2
+    return
+  fi
+
+  printf '%s presents this host key:\n  %s\n' "$host" "$(ssh-keygen -lf - <<<"$scanned")"
+  printf 'Check it on %s with: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\n' "$host"
+  read -r -p "Trust this key? [y/N] " answer </dev/tty
+  if [[ "$answer" != [yY] ]]; then
+    printf 'Warning: not trusting %s\n' "$host" >&2
+    return
+  fi
+
+  (
+    umask 077
+    mkdir -p "$HOME/.ssh"
+    printf '%s\n' "$scanned" >>"$known_hosts"
+  )
+  log "Added $host to known_hosts"
 }
 
 install_job() {
@@ -173,6 +209,9 @@ require_command restic "run backups"
 
 log "Setting up backups on ${host}"
 install_secrets
+for ssh_host in "${ssh_hosts[@]}"; do
+  trust_host_key "$ssh_host"
+done
 for job in "${jobs[@]}"; do
   IFS='|' read -r label hour command <<<"$job"
   install_job "$label" "$hour" "$command"
