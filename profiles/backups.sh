@@ -30,9 +30,9 @@ brighid)
   )
   ssh_hosts=(rpi.local)
   checks=(
-    "brighid-backup-b2 cat config"
+    "brighid-backup --b2 cat config"
     "brighid-backup cat config"
-    "rpi-backup-b2 cat config"
+    "rpi-backup --b2 cat config"
     "rpi-backup cat config"
     "ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=yes pi@rpi.local true"
   )
