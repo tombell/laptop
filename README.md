@@ -64,3 +64,12 @@ It reads these items from the `Backups` vault (set `BACKUP_1PASSWORD_VAULT` to u
 | `Backup health checks` | `Brighid T5`, `Brighid B2`, `Pi` (Pigeon ping URLs) | Brighid |
 
 The checks need Brighid's T5 mounted and unlocked, SSH from Pyra to `brighid.local`, and SSH from Brighid to `pi@rpi.local`. On the Pi, `./setup debian rpi` installs the daily Pi-hole Teleporter export. Pi-hole and Homebridge, with its daily instance backups, must be set up separately.
+
+### Sign in to 1Password
+
+Setup uses the 1Password app's CLI integration when it is on, which shows its approval prompt on that Mac's screen. Otherwise `op signin` asks for your account password in the terminal, which suits a headless Brighid over SSH:
+
+- Leave **Settings → Developer → Integrate with 1Password CLI** off in the app, or run `set -x OP_BIOMETRIC_UNLOCK_ENABLED false` first.
+- On a fresh machine, run `op account add` once. It asks for your sign-in address, email, Secret Key, and password.
+- Sign in with `op signin | source` (fish) before running setup, or let setup sign in for you. The session ends after 30 idle minutes.
+- Use an interactive session such as `ssh brighid`. Without a terminal, `op signin` fails with `operation not supported by device`.
