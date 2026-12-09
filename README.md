@@ -42,3 +42,25 @@ Have your 1Password account ready for SSH key setup on macOS and Arch. Follow th
 On macOS, setup sets the computer name and installs Xcode from the App Store. If you are not signed in to the App Store, setup warns and continues; sign in and run `sudo mas get 497799835` later.
 
 To reapply your Arch user settings later, run `./setup arch user` again. Run `./setup --help` to see all setup commands.
+
+## Set up backups
+
+After macOS setup on Pyra or Brighid, install the backup jobs:
+
+```sh
+./setup backups pyra     # or: ./setup backups brighid
+```
+
+The backup scripts come from the dotfiles. This command writes any missing credentials under `~/.config/*-backup` from 1Password, loads the daily LaunchAgents, and checks that each repository opens. Existing credential files are kept. Rerun it after fixing a failed check.
+
+It reads these items from the `Backups` vault (set `BACKUP_1PASSWORD_VAULT` to use another):
+
+| Item | Fields | Used by |
+| --- | --- | --- |
+| `Brighid T5 restic repository`, `Brighid B2 restic repository` | `password` | Brighid |
+| `Pi T5 restic repository`, `Pi B2 restic repository` | `password` | Brighid |
+| `Pyra T5 restic repository`, `Pyra B2 restic repository` | `password` | Pyra |
+| `Backblaze B2 App Key` | `Key ID`, `Application key` | Pyra and Brighid |
+| `Backup health checks` | `Brighid T5`, `Brighid B2`, `Pi` (Pigeon ping URLs) | Brighid |
+
+The checks need Brighid's T5 mounted and unlocked, SSH from Pyra to `brighid.local`, and SSH from Brighid to `pi@rpi.local`. On the Pi, `./setup debian rpi` installs the daily Pi-hole Teleporter export. Pi-hole and Homebridge, with its daily instance backups, must be set up separately.

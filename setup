@@ -11,9 +11,12 @@ Usage:
   ./setup arch user
   ./setup macos pyra
   ./setup macos brighid
+  ./setup backups pyra
+  ./setup backups brighid
   ./setup debian rpi
 
 Run Arch OS setup first, then user configuration. Use arch user for routine reruns.
+Run backups after macOS setup on Pyra or Brighid. It is safe to rerun.
 EOF
 }
 
@@ -29,6 +32,9 @@ case "$#:$*" in
   ;;
 "2:macos pyra"|"2:macos brighid")
   exec "$setup_dir/profiles/macos.sh" "$2"
+  ;;
+"2:backups pyra"|"2:backups brighid")
+  exec "$setup_dir/profiles/backups.sh" "$2"
   ;;
 "2:debian rpi")
   exec "$setup_dir/profiles/rpi.sh"

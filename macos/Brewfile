@@ -27,6 +27,7 @@ brew 'mas'
 brew 'mise'
 brew 'mole'
 brew 'rcm'
+brew 'restic'
 brew 'ripgrep'
 brew 'zoxide'
 
