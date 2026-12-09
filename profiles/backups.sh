@@ -45,13 +45,13 @@ pyra)
     "Pyra T5 restic repository/password|.config/pyra-backup/t5/repository-password"
   )
   jobs=(
-    "local.pyra-backup|18|pyra-backup"
-    "local.pyra-backup-t5|19|pyra-backup --t5"
+    "local.pyra-backup|18|pyra-backup --b2"
+    "local.pyra-backup-t5|19|pyra-backup"
   )
   ssh_hosts=(brighid.local)
   checks=(
+    "pyra-backup --b2 cat config"
     "pyra-backup cat config"
-    "pyra-backup --t5 cat config"
   )
   ;;
 *)
