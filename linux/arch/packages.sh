@@ -19,7 +19,7 @@ fi
 
 if ((${#pacman_packages[@]})); then
   log "Installing pacman packages"
-  sudo pacman -S --needed "${pacman_packages[@]}"
+  sudo pacman -S --noconfirm --needed "${pacman_packages[@]}"
 fi
 
 aur_list=$(read_package_list "$package_dir/common/aur.txt" "$package_dir/desktop/aur.txt" "$package_dir/$package_profile/aur.txt")
