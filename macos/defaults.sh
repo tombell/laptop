@@ -3,6 +3,13 @@ set -euo pipefail
 
 log "Configuring macOS defaults"
 
+snapshot_defaults() {
+  defaults export com.apple.dock - 2>/dev/null || true
+  defaults export com.apple.finder - 2>/dev/null || true
+}
+
+defaults_before=$(snapshot_defaults)
+
 ###############################################################################
 # APPEARANCE
 ###############################################################################
@@ -142,6 +149,8 @@ defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"
 # RESTART APPS
 ###############################################################################
 
-log "Restarting Dock and Finder"
-killall Dock 2>/dev/null || true
-killall Finder 2>/dev/null || true
+if [[ "$(snapshot_defaults)" != "$defaults_before" ]]; then
+  log "Restarting Dock and Finder"
+  killall Dock 2>/dev/null || true
+  killall Finder 2>/dev/null || true
+fi
