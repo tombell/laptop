@@ -37,6 +37,14 @@ read_package_list() {
   sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$@" | sort -u
 }
 
+# Run a command with a fresh temporary directory appended to its arguments.
+# The subshell keeps errexit and removes the directory however it exits.
+with_temp_dir() (
+  temp_dir=$(mktemp -d)
+  trap 'rm -rf "$temp_dir"' EXIT
+  "$@" "$temp_dir"
+)
+
 ensure_dotfiles() {
   if [ ! -d "$HOME/.dotfiles" ]; then
     require_command git "clone dotfiles"
