@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname -- "${BASH_SOURCE[0]}")/../common/bootstrap.sh"
-
 fish_shell=/opt/homebrew/bin/fish
 
 if [ ! -x "$fish_shell" ]; then

@@ -4,11 +4,14 @@ set -euo pipefail
 setup_laptop_root() {
   ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
   export ROOT_DIR
-  export LAPTOP_ROOT="$ROOT_DIR"
 }
 
 log() {
   printf '==> %s\n' "$*"
+}
+
+warn() {
+  printf 'Warning: %s\n' "$*" >&2
 }
 
 die() {

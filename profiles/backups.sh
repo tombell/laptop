@@ -100,11 +100,11 @@ trust_host_key() {
   fi
 
   if ! scanned=$(ssh-keyscan -T 5 -t ed25519 "$host" 2>/dev/null) || [[ -z "$scanned" ]]; then
-    printf 'Warning: %s did not answer; add its host key later\n' "$host" >&2
+    warn "${host} did not answer; add its host key later"
     return
   fi
   if ! (exec </dev/tty) 2>/dev/null; then
-    printf 'Warning: %s is not in known_hosts; rerun setup from a terminal to trust it\n' "$host" >&2
+    warn "${host} is not in known_hosts; rerun setup from a terminal to trust it"
     return
   fi
 
@@ -112,7 +112,7 @@ trust_host_key() {
   printf 'Check it on %s with: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\n' "$host"
   read -r -p "Trust this key? [y/N] " answer </dev/tty
   if [[ "$answer" != [yY] ]]; then
-    printf 'Warning: not trusting %s\n' "$host" >&2
+    warn "not trusting ${host}"
     return
   fi
 
@@ -191,7 +191,7 @@ run_checks() {
     if (cd "$HOME" && PATH="$HOME/.local/bin:$PATH" && eval "$check") >/dev/null 2>&1; then
       log "OK: $check"
     else
-      printf 'Warning: %s failed\n' "$check" >&2
+      warn "${check} failed"
       failures=$((failures + 1))
     fi
   done

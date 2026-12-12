@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname -- "${BASH_SOURCE[0]}")/../../common/bootstrap.sh"
-
-LAPTOP_ROOT="${LAPTOP_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)}"
-package_dir="$LAPTOP_ROOT/linux/arch/packages"
+package_dir="$ROOT_DIR/linux/arch/packages"
 package_profile="${ARCH_PACKAGE_PROFILE:-thinkpad}"
 
 case "$package_profile" in

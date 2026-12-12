@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname -- "${BASH_SOURCE[0]}")/../../common/bootstrap.sh"
-setup_laptop_root
-
 system_machine=${1:-}
 case "$system_machine" in
 "" | thinkpad | macbook) ;;
