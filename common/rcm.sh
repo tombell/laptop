@@ -24,7 +24,6 @@ setup_dotfiles() {
   if command -v bat >/dev/null; then
     bat cache --build
   else
-    # Debian provides bat as batcat.
     require_command batcat "build the bat theme cache"
     batcat cache --build
   fi

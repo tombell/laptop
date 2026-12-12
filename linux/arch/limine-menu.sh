@@ -8,7 +8,6 @@ configure_limine_menu() (
   menu_file=$(mktemp)
   trap 'rm -f "$menu_file"' EXIT
 
-  # Replace shared menu options, preserving other settings and all boot entries.
   sudo sh -c '
     cd /boot || exit 1
     if [ -e limine.conf ] || [ -L limine.conf ]; then
