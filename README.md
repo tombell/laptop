@@ -40,7 +40,7 @@ On either Arch laptop, finish with user setup before rebooting:
 
 Have your 1Password account ready for SSH key setup on macOS and Arch. Follow the prompts, then start a new login session when setup finishes.
 
-On macOS, setup sets the computer name, records the machine role in `~/.config/laptop/machine` for the Brewfile, and installs Xcode from the App Store. If you are not signed in to the App Store, setup warns and continues; sign in and run `sudo mas get 497799835` later.
+On macOS, setup sets the computer name, records the machine role in `~/.config/laptop/machine` for the Brewfile, and installs Xcode from the App Store. If you are not signed in to the App Store, setup warns and continues. Sign in and run `sudo mas get 497799835` later.
 
 To reapply your Arch user settings later, run `./setup arch user` again. Run `./setup --help` to see all setup commands.
 
@@ -54,7 +54,7 @@ After macOS setup on Pyra or Brighid, install the backup jobs:
 
 The backup scripts come from the dotfiles. This command writes any missing credentials under `~/.config/*-backup` from 1Password, loads the daily LaunchAgents, and checks that each repository opens. Existing credential files are kept. Rerun it after fixing a failed check.
 
-It reads these items from the `Backups` vault (set `BACKUP_1PASSWORD_VAULT` to use another):
+It reads these items from the `Backups` vault. Set `BACKUP_1PASSWORD_VAULT` to use another vault.
 
 | Item | Fields | Used by |
 | --- | --- | --- |
@@ -64,13 +64,13 @@ It reads these items from the `Backups` vault (set `BACKUP_1PASSWORD_VAULT` to u
 | `Backblaze B2 App Key` | `Key ID`, `Application key` | Pyra and Brighid |
 | `Backup health checks` | `Brighid T5`, `Brighid B2`, `Pi` (Pigeon ping URLs) | Brighid |
 
-The jobs connect to `brighid.local` (from Pyra) and `rpi.local` (from Brighid) with strict host key checking. When a host is missing from `~/.ssh/known_hosts`, setup shows its ED25519 fingerprint and asks before trusting it; compare it with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on that host. The checks need Brighid's T5 mounted and unlocked, SSH from Pyra to `brighid.local`, and SSH from Brighid to `pi@rpi.local`. On the Pi, `./setup debian rpi` installs the daily Pi-hole Teleporter export. Pi-hole and Homebridge, with its daily instance backups, must be set up separately.
+Pyra's jobs connect to `brighid.local`, and Brighid's jobs connect to `rpi.local`. Both use strict host key checking. When a host is missing from `~/.ssh/known_hosts`, setup shows its ED25519 fingerprint and asks before trusting it. Compare the fingerprint with the output of `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on that host. The checks need Brighid's T5 mounted and unlocked, SSH from Pyra to `brighid.local`, and SSH from Brighid to `pi@rpi.local`. On the Pi, `./setup debian rpi` installs the daily Pi-hole Teleporter export. Set up Pi-hole, Homebridge, and Homebridge's daily instance backups yourself.
 
 ### Sign in to 1Password
 
-Setup uses the 1Password app's CLI integration when it is on, which shows its approval prompt on that Mac's screen. Otherwise `op signin` asks for your account password in the terminal, which suits a headless Brighid over SSH:
+When the 1Password app's CLI integration is on, setup uses it, and the approval prompt appears on that Mac's screen. Otherwise `op signin` asks for your account password in the terminal. Use the terminal sign-in for a headless Brighid over SSH:
 
 - Leave **Settings → Developer → Integrate with 1Password CLI** off in the app, or run `set -x OP_BIOMETRIC_UNLOCK_ENABLED false` first.
 - On a fresh machine, run `op account add` once. It asks for your sign-in address, email, Secret Key, and password.
-- Sign in with `op signin | source` (fish) before running setup, or let setup sign in for you. The session ends after 30 idle minutes.
+- Sign in with `op signin | source` in fish before running setup, or let setup sign in for you. The session ends after 30 idle minutes.
 - Use an interactive session such as `ssh brighid`. Without a terminal, `op signin` fails with `operation not supported by device`.
