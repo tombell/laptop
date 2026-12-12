@@ -11,11 +11,6 @@ thinkpad | macbook) ;;
   ;;
 esac
 
-# Manifests accept one package per line, optional # reasons, and blank lines.
-read_package_list() {
-  sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$@" | sort -u
-}
-
 pacman_list=$(read_package_list "$package_dir/common/pacman.txt" "$package_dir/desktop/pacman.txt" "$package_dir/$package_profile/pacman.txt")
 pacman_packages=()
 if [[ -n "$pacman_list" ]]; then
