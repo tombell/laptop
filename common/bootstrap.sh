@@ -32,6 +32,11 @@ require_command() {
   command -v "$command_name" >/dev/null || die "$command_name is required to ${reason}"
 }
 
+# Manifests accept one package per line, optional # reasons, and blank lines.
+read_package_list() {
+  sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$@" | sort -u
+}
+
 ensure_dotfiles() {
   if [ ! -d "$HOME/.dotfiles" ]; then
     require_command git "clone dotfiles"
