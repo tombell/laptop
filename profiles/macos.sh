@@ -8,17 +8,14 @@ case "${1:-}" in
 pyra)
   computer_name=Pyra
   role=personal
-  dotfiles_tags=(macos personal ai)
   ;;
 mythra)
   computer_name=Mythra
   role=personal
-  dotfiles_tags=(macos personal ai)
   ;;
 brighid)
   computer_name=Brighid
   role=mini
-  dotfiles_tags=(macos mini ai)
   ;;
 *)
   die "Usage: $0 pyra|mythra|brighid"
@@ -43,7 +40,7 @@ source "$ROOT_DIR/macos/xcode.sh"
 source "$ROOT_DIR/macos/shell.sh"
 
 ensure_dotfiles
-setup_dotfiles "${dotfiles_tags[@]}"
+setup_dotfiles "$1"
 
 setup_ssh_key "Personal" "Personal"
 

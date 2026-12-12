@@ -11,6 +11,4 @@ source "$ROOT_DIR/linux/shared/shell.sh"
 source "$ROOT_DIR/linux/debian/backups.sh"
 
 ensure_dotfiles
-# Omit the ai tag, and skip the Claude skills hook and the editor and SSH configs.
-setup_dotfiles rpi -- -K \
-  -x config/nvim -x ssh/config
+setup_dotfiles rpi

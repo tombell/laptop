@@ -2,43 +2,22 @@
 set -euo pipefail
 
 setup_dotfiles() {
-  local tags=()
-  local extra_args=()
-
-  while [[ $# -gt 0 ]]; do
-    case "$1" in
-    --)
-      shift
-      break
-      ;;
-    *)
-      tags+=("$1")
-      shift
-      ;;
-    esac
-  done
-
-  extra_args=("$@")
-
-  local tag_args=()
-  for tag in "${tags[@]}"; do
-    tag_args+=("-t" "$tag")
-  done
+  local profile="$HOME/.dotfiles/.rcm/$1"
+  local config="$HOME/.rcrc"
 
   require_command rcup "set up dotfiles"
-  log "Applying dotfiles with rcm"
+  [[ -f "$profile" ]] || die "Missing rcm profile $profile. Update ~/.dotfiles first."
+  if [[ ! -e "$config" && ! -L "$config" ]]; then
+    ln -s "$profile" "$config"
+  elif [[ ! "$config" -ef "$profile" ]]; then
+    die "$config already exists. Expected a link to $profile."
+  fi
 
-  if [ "${#extra_args[@]}" -gt 0 ]; then
-    rcup -d "${HOME}/.dotfiles" \
-      "${tag_args[@]}" \
-      -S agents/skills -S config/rex/custom_ui \
-      -x LICENSE -x README.md \
-      "${extra_args[@]}"
+  log "Applying dotfiles with rcm ($1)"
+  if [[ "$1" == rpi ]]; then
+    RCRC="$config" rcup -K
   else
-    rcup -d "${HOME}/.dotfiles" \
-      "${tag_args[@]}" \
-      -S agents/skills -S config/rex/custom_ui \
-      -x LICENSE -x README.md
+    RCRC="$config" rcup
   fi
 
   log "Building the bat theme cache"

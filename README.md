@@ -44,6 +44,12 @@ On macOS, setup sets the computer name, records the machine role in `~/.config/l
 
 To reapply your Arch user settings later, run `./setup arch user` again. Run `./setup --help` to see all setup commands.
 
+## Sync dotfiles
+
+Setup links `~/.rcrc` to the matching profile in `~/.dotfiles/.rcm`. Update existing dotfiles checkouts before running setup. If a different `~/.rcrc` exists, setup stops and leaves it in place.
+
+For subsequent syncs, preview the links with `lsrc -F` and run `rcup` (`rcup -K` on the Pi). The dotfiles README covers migration without a full setup.
+
 ## Set up backups
 
 After macOS setup on Pyra or Brighid, install the backup jobs:
