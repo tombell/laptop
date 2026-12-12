@@ -22,19 +22,19 @@ EOF
 }
 
 case "$#:$*" in
-"0:"|"1:--help"|"1:-h")
+"0:" | "1:--help" | "1:-h")
   usage
   ;;
-"3:arch os thinkpad"|"3:arch os macbook")
+"3:arch os thinkpad" | "3:arch os macbook")
   exec bash "$setup_dir/profiles/arch/os.sh" "$3"
   ;;
 "2:arch user")
   exec "$setup_dir/profiles/arch/user.sh"
   ;;
-"2:macos pyra"|"2:macos mythra"|"2:macos brighid")
+"2:macos pyra" | "2:macos mythra" | "2:macos brighid")
   exec "$setup_dir/profiles/macos.sh" "$2"
   ;;
-"2:backups pyra"|"2:backups brighid")
+"2:backups pyra" | "2:backups brighid")
   exec "$setup_dir/profiles/backups.sh" "$2"
   ;;
 "2:debian rpi")

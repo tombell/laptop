@@ -128,13 +128,15 @@ install_job() {
   local label=$1 hour=$2 command=$3
   local name=${label#local.}
   local plist="$HOME/Library/LaunchAgents/$label.plist"
-  local domain="gui/$(id -u)"
+  local domain
   local arguments="" argument staged
   local -a words
 
+  domain="gui/$(id -u)"
+
   read -r -a words <<<"$command"
   [[ -x "$HOME/.local/bin/${words[0]}" ]] ||
-    die "~/.local/bin/${words[0]} is missing; run ./setup macos ${host} first"
+    die "$HOME/.local/bin/${words[0]} is missing; run ./setup macos ${host} first"
 
   words[0]="$HOME/.local/bin/${words[0]}"
   for argument in "${words[@]}"; do
