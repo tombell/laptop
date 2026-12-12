@@ -83,4 +83,4 @@ When the 1Password app's CLI integration is on, setup uses it, and the approval 
 
 ## Develop
 
-Run `bin/check` before committing. It runs shellcheck and shfmt (`-i 2`). Install them with `brew install shellcheck shfmt`. CI runs the same script.
+Run `bin/check` before committing. It runs shellcheck and shfmt (`-i 2`). Install them with `brew install shellcheck shfmt`.
