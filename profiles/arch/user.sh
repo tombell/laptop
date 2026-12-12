@@ -4,6 +4,8 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/../../common/bootstrap.sh"
 setup_laptop_root
 
+[[ $# -eq 0 ]] || usage_error "./setup arch user"
+
 require_regular_user "setup arch user"
 systemctl --user show-environment >/dev/null || {
   die "A running systemd user session is required for user configuration"

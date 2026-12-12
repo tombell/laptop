@@ -4,11 +4,13 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/../../common/bootstrap.sh"
 setup_laptop_root
 
+[[ $# -eq 1 ]] || usage_error "./setup arch os thinkpad|macbook"
+
 machine=${1:-}
 case "$machine" in
 thinkpad) machine_name=ThinkPad ;;
 macbook) machine_name="T2 MacBook" ;;
-*) die "Usage: $0 thinkpad|macbook" ;;
+*) usage_error "./setup arch os thinkpad|macbook" ;;
 esac
 
 require_regular_user "setup arch os $machine"

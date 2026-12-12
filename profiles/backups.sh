@@ -4,6 +4,8 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/../common/bootstrap.sh"
 setup_laptop_root
 
+[[ $# -eq 1 ]] || usage_error "./setup backups pyra|brighid"
+
 vault=${BACKUP_1PASSWORD_VAULT:-Backups}
 
 # Each secret is "<1Password item>/<field>|<file under $HOME>".
@@ -55,7 +57,7 @@ pyra)
   )
   ;;
 *)
-  die "Usage: $0 pyra|brighid"
+  usage_error "./setup backups pyra|brighid"
   ;;
 esac
 

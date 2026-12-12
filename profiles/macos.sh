@@ -4,6 +4,8 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/../common/bootstrap.sh"
 setup_laptop_root
 
+[[ $# -eq 1 ]] || usage_error "./setup macos pyra|mythra|brighid"
+
 case "${1:-}" in
 pyra)
   computer_name=Pyra
@@ -18,7 +20,7 @@ brighid)
   role=mini
   ;;
 *)
-  die "Usage: $0 pyra|mythra|brighid"
+  usage_error "./setup macos pyra|mythra|brighid"
   ;;
 esac
 

@@ -19,6 +19,11 @@ die() {
   exit 1
 }
 
+usage_error() {
+  printf 'Usage: %s\n' "$*" >&2
+  exit 2
+}
+
 require_regular_user() {
   if [[ "$EUID" -eq 0 ]]; then
     die "Run $1 as your regular user with sudo access"
