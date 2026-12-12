@@ -9,7 +9,6 @@ keep_existing_network=false
 for network_directory in "$network_dest" /run/systemd/network /usr/local/lib/systemd/network; do
   for network_file in "$network_directory"/*.network; do
     [[ -e "$network_file" || -L "$network_file" ]] || continue
-    # A previous run may have installed only some of our templates.
     if [[ "$network_directory" == "$network_dest" && -f "$network_file" && ! -L "$network_file" ]] &&
       cmp -s "$network_file" "$network_templates/${network_file##*/}"; then
       continue

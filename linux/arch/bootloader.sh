@@ -12,7 +12,6 @@ check_encrypted_boot_prerequisites() {
     die "Expected Btrfs subvolume @ mounted at /"
   fi
 
-  # Btrfs subvolume roots have inode 256, including nested subvolumes.
   if [[ /home -ef / || "$(findmnt -nro FSTYPE --target /home)" != btrfs || "$(stat -Lc %i /home)" != 256 ]]; then
     die "Expected a separate Btrfs subvolume at /home for Snapper"
   fi
@@ -56,7 +55,6 @@ write_mkinitcpio_config() {
 write_systemd_mkinitcpio_config() {
   local config_name=$1
 
-  # Read machine-specific modules from stdin, then add the shared boot hooks.
   {
     cat
     printf 'HOOKS=(base systemd plymouth autodetect microcode modconf kms keyboard sd-vconsole block sd-encrypt filesystems fsck)\n'
@@ -72,7 +70,6 @@ EOF
 }
 
 write_limine_defaults() {
-  # Append shared defaults to the machine-specific kernel command line.
   cat
   cat "$ROOT_DIR/linux/arch/limine-defaults.conf"
 }
@@ -82,7 +79,6 @@ configure_limine_config() {
   local config_dir
 
   config_dir=$(mktemp -d)
-  # Finish generating the configuration before replacing the live defaults.
   if ! "$writer" "$luks_uuid" >"$config_dir/limine"; then
     rm -rf "$config_dir"
     die "Could not generate Limine configuration; boot configuration was not changed"
@@ -149,7 +145,6 @@ install_limine_bootloader() {
   log "Building Limine kernel entries"
   sudo limine-mkinitcpio
 
-  # Enable fallback deployment only after the boot images build successfully.
   sudo sed -i 's/^ENABLE_LIMINE_FALLBACK=no$/ENABLE_LIMINE_FALLBACK=yes/' /etc/default/limine
   log "Installing Limine bootloader"
   sudo limine-install --fallback

@@ -26,8 +26,6 @@ fi
 sudo systemctl daemon-reload
 
 if [[ "$(systemctl show --property=LoadState --value dev-zram0.swap)" == loaded ]]; then
-  # Do not restart or resize an active swap device. Apply the zswap setting now
-  # as well, since an already-running setup service will not rerun ExecStartPre.
   if systemctl is-active --quiet dev-zram0.swap; then
     sudo sh -c 'if [ -e /sys/module/zswap/parameters/enabled ]; then echo N > /sys/module/zswap/parameters/enabled; fi'
   fi

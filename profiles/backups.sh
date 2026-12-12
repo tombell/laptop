@@ -8,10 +8,6 @@ setup_laptop_root
 
 vault=${BACKUP_1PASSWORD_VAULT:-Backups}
 
-# Each secret is "<1Password item>/<field>|<file under $HOME>".
-# Each job is "<LaunchAgent label>|<hour>|<script in ~/.local/bin> [args]".
-# Each SSH host is one the jobs connect to with strict host key checking.
-# Each check is a command that must succeed once the backups can run.
 case "${1:-}" in
 brighid)
   secrets=(
@@ -74,7 +70,6 @@ install_secrets() {
     return
   fi
 
-  # The 1Password app integration needs no session; sign in only without it.
   if ! op vault get "$vault" >/dev/null 2>&1; then
     signin_1password
   fi
@@ -209,7 +204,6 @@ EOF
 }
 
 host=$1
-# A shell opened before Homebrew was installed does not have it on PATH yet.
 if ! command -v brew >/dev/null && [[ -x /opt/homebrew/bin/brew ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi

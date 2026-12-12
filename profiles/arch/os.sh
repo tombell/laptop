@@ -19,7 +19,6 @@ log "Setting up Arch Linux on $machine_name"
 source "$ROOT_DIR/linux/arch/bootloader.sh"
 # shellcheck source=linux/thinkpad/bootloader.sh
 source "$ROOT_DIR/linux/$machine/bootloader.sh"
-# Check prerequisites before package installation; configure boot afterward.
 "prepare_${machine}_bootloader"
 
 source "$ROOT_DIR/linux/arch/pacman.sh"

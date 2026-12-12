@@ -17,7 +17,6 @@ Run backups after macOS setup on Pyra or Brighid. It is safe to rerun.
 EOF_USAGE
 }
 
-# Each profile validates its own machine names.
 case "${1:-}:${2:-}" in
 : | --help: | -h:)
   usage

@@ -3,7 +3,6 @@ set -euo pipefail
 
 backup_dir="$ROOT_DIR/linux/debian/backups"
 
-# Brighid pulls this bundle over SSH with ~/.local/bin/rpi-backup-export.
 log "Installing the daily Pi-hole Teleporter export"
 
 sudo install -m 0700 -o root -g root "$backup_dir/rpi-pihole-export" /usr/local/sbin/rpi-pihole-export
