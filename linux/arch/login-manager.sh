@@ -3,7 +3,7 @@ set -euo pipefail
 
 log "Configuring greetd"
 
-greetd_config=$(cat <<'EOF'
+greetd_config=$(cat <<EOF
 [terminal]
 vt = 1
 
@@ -13,7 +13,7 @@ user = "greeter"
 
 [initial_session]
 command = "uwsm start -- hyprland.desktop >/dev/null 2>&1"
-user = "tombell"
+user = "$USER"
 EOF
 )
 
