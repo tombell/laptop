@@ -80,3 +80,7 @@ When the 1Password app's CLI integration is on, setup uses it, and the approval 
 - On a fresh machine, run `op account add` once. It asks for your sign-in address, email, Secret Key, and password.
 - Sign in with `op signin | source` in fish before running setup, or let setup sign in for you. The session ends after 30 idle minutes.
 - Use an interactive session such as `ssh brighid`. Without a terminal, `op signin` fails with `operation not supported by device`.
+
+## Develop
+
+Run `bin/check` before committing. It runs shellcheck, shfmt (`-i 2`), and the bats tests in `test/`. Install the tools with `brew install shellcheck shfmt bats-core`. CI runs the same script.
