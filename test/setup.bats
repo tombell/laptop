@@ -15,13 +15,27 @@ load test_helper
   [ "$status" -eq 0 ]
 }
 
-@test "rejects unknown commands with status 2" {
-  run "$ROOT_DIR/setup" macos unknown
+@test "rejects unknown profiles with status 2" {
+  run "$ROOT_DIR/setup" windows
   [ "$status" -eq 2 ]
   [[ "$output" == Usage:* ]]
 }
 
-@test "rejects extra arguments" {
-  run "$ROOT_DIR/setup" arch user extra
-  [ "$status" -eq 2 ]
+@test "profiles reject unknown machines with status 2" {
+  local command
+  for command in "macos unknown" "macos" "backups mythra" "arch os unknown" "arch os"; do
+    # shellcheck disable=SC2086
+    run "$ROOT_DIR/setup" $command
+    [ "$status" -eq 2 ]
+    [[ "$output" == "Usage: ./setup ${command%% *}"* ]]
+  done
+}
+
+@test "profiles reject extra arguments" {
+  local command
+  for command in "arch user extra" "debian rpi extra" "macos pyra extra" "arch os thinkpad extra"; do
+    # shellcheck disable=SC2086
+    run "$ROOT_DIR/setup" $command
+    [ "$status" -eq 2 ]
+  done
 }
