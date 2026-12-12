@@ -10,17 +10,24 @@ pyra)
   role=personal
   dotfiles_tags=(macos personal ai)
   ;;
+mythra)
+  computer_name=Mythra
+  role=personal
+  dotfiles_tags=(macos personal ai)
+  ;;
 brighid)
   computer_name=Brighid
   role=mini
   dotfiles_tags=(macos mini ai)
   ;;
 *)
-  die "Usage: $0 pyra|brighid"
+  die "Usage: $0 pyra|mythra|brighid"
   ;;
 esac
 
 export HOMEBREW_LAPTOP_MACHINE=$role
+mkdir -p "$HOME/.config/laptop"
+printf '%s\n' "$role" >"$HOME/.config/laptop/machine"
 
 log "Setting up $computer_name ($role) macOS machine"
 

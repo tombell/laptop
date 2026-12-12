@@ -1,13 +1,11 @@
 # vim: set ft=ruby:
 # frozen_string_literal: true
 
+machine_file = File.expand_path('~/.config/laptop/machine')
 machine = ENV.fetch('HOMEBREW_LAPTOP_MACHINE') do
-  {
-    'Pyra' => 'personal',
-    'Brighid' => 'mini'
-  }.fetch(`scutil --get ComputerName`.chomp) do |name|
-    abort "Unknown computer #{name.inspect}; set HOMEBREW_LAPTOP_MACHINE to personal or mini"
-  end
+  File.read(machine_file).strip
+rescue Errno::ENOENT
+  abort "No #{machine_file}; run ./setup macos first or set HOMEBREW_LAPTOP_MACHINE to personal or mini"
 end.to_sym
 
 tap 'tombell/formulae', trusted: true

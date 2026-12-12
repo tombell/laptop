@@ -10,6 +10,7 @@ Usage:
   ./setup arch os macbook
   ./setup arch user
   ./setup macos pyra
+  ./setup macos mythra
   ./setup macos brighid
   ./setup backups pyra
   ./setup backups brighid
@@ -30,7 +31,7 @@ case "$#:$*" in
 "2:arch user")
   exec "$setup_dir/profiles/arch/user.sh"
   ;;
-"2:macos pyra"|"2:macos brighid")
+"2:macos pyra"|"2:macos mythra"|"2:macos brighid")
   exec "$setup_dir/profiles/macos.sh" "$2"
   ;;
 "2:backups pyra"|"2:backups brighid")
