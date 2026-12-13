@@ -1,3 +1,7 @@
+<p align="center">
+    <img src="docs/laptop.png" alt="laptop" width="600">
+</p>
+
 # laptop
 
 Setup scripts for my Macs and Linux laptops
