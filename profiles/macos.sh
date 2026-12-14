@@ -26,6 +26,8 @@ esac
 
 setup_stage="Mac configuration"
 export HOMEBREW_LAPTOP_MACHINE=$role
+
+preflight_only macos "$1"
 mkdir -p "$HOME/.config/laptop"
 printf '%s\n' "$role" >"$HOME/.config/laptop/machine"
 

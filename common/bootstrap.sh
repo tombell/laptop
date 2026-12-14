@@ -79,3 +79,12 @@ signin_1password() {
   session_exports=$(op signin) || return
   eval "$session_exports"
 }
+
+preflight_only() {
+  [[ ${LAPTOP_PREFLIGHT:-0} == 1 ]] || return 0
+
+  source "$ROOT_DIR/common/preflight.sh"
+  check_prerequisites "$@"
+  log "Preflight passed for $*"
+  exit 0
+}

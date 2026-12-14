@@ -9,6 +9,22 @@ Start with the [checkout instructions](../README.md#get-started). Run commands f
 | Configure the Pi and schedule Pi-hole exports | [Raspberry Pi](raspberry-pi.md) |
 | Connect the machines and schedule restic jobs | [Backups](backups.md) |
 
+## Check prerequisites
+
+Insert `preflight` after `./setup` to check one profile without provisioning it. Choose the command matching the machine and stage. Check Arch user setup after OS setup, and check backups after macOS setup.
+
+| Example | Checks |
+| --- | --- |
+| `./setup preflight macos pyra` | macOS, Command Line Tools, bootstrap commands, dotfiles conflicts and sudo |
+| `./setup preflight arch os thinkpad` | x86_64 Arch, boot tools, UEFI, Btrfs layout, EFI mount and encrypted root mapping |
+| `./setup preflight arch user` | Arch desktop prerequisites, systemd user session, dotfiles and 1Password CLI when SSH keys are missing |
+| `./setup preflight debian rpi` | ARM Debian, apt, systemd tools, Python, the pi group, dotfiles and sudo |
+| `./setup preflight backups brighid` | macOS, backup executables, GUI session and 1Password CLI when credentials are missing |
+
+The same machine names work as in regular setup. Run as your regular user. Mac and Pi setup checks use `sudo -v`, which can prompt and refresh the sudo timestamp. Arch OS checks use sudo to read the LUKS UUID. Preflight does not install packages, clone dotfiles, read secrets from 1Password, connect to backup repositories or load jobs.
+
+Exit status 0 means the checks passed, with any warnings shown above the success message. Invalid arguments return 2. For a failed prerequisite, fix the first reported problem and rerun the check. Then remove `preflight` to run setup. A successful check cannot guarantee that downloads, repository access or later configuration will succeed.
+
 ## How setup runs
 
 [`setup`](../setup) selects a script in [profiles](../profiles). Each profile loads [bootstrap.sh](../common/bootstrap.sh), resolves the repository root and runs its steps in order. Most steps are sourced into the same Bash process and depend on variables or functions set by the profile. Run the entry point instead of invoking those files directly.

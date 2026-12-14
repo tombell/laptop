@@ -57,6 +57,8 @@ pyra)
   ;;
 esac
 
+preflight_only backups "$1"
+
 install_secrets() {
   local entry reference file missing=()
 

@@ -6,6 +6,8 @@ setup_laptop_root
 
 [[ $# -eq 0 ]] || usage_error "./setup debian rpi"
 
+preflight_only rpi
+
 require_regular_user "setup debian rpi"
 log "Setting up Raspberry Pi"
 
