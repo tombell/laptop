@@ -56,6 +56,8 @@ To reapply your Arch user settings later, run `./setup arch user` again. Run `./
 
 On a configured machine, run `./setup packages macos pyra`, `./setup packages arch thinkpad` or `./setup packages debian rpi` with the matching machine name. See [package maintenance](docs/README.md#install-packages-only) for prerequisites and update behaviour.
 
+The [Linux package checks](docs/README.md#validate-package-lists) require Python 3.
+
 ## Check an existing machine
 
 Run `./setup doctor` as your regular user to check the current machine without applying changes. If detection fails, specify a profile, for example `./setup doctor thinkpad`. See [doctor checks](docs/README.md#check-an-existing-machine) for coverage and exit codes.

@@ -88,6 +88,14 @@ To sync links without repeating machine setup, preview with `lsrc -F`, then run 
 
 Existing files are retained. If only one file exists, check that it belongs to the same key before rerunning. Setup sets the directory mode to 700, the private key to 600 and the public key to 644. A rerun does not rotate an existing pair.
 
+## Validate package lists
+
+Run `python3 -B checks/packages.py` from the repository root, or run [`bin/check`](../bin/check). The [validator](../checks/packages.py) reads the Linux lists before setup removes duplicates. It reports all problems together, including both locations for duplicate entries and pacman/AUR conflicts.
+
+Each Arch machine combines `common`, `desktop` and its own hardware directory. A package can appear in both hardware directories. Keep both `pacman.txt` and `aur.txt` in each directory even when empty. Debian’s `apt.txt` is checked separately.
+
+Use one bare package name per line. Blank lines, surrounding whitespace and `#` comments are allowed. Put package manager options elsewhere. The check runs offline and does not establish whether a package is available in a repository.
+
 ## Changing the scripts
 
 Edit the relevant profile to change step order. Package selections live in the [Brewfile](../macos/Brewfile), [Arch lists](../linux/arch/packages) and [Pi list](../linux/debian/packages/apt.txt). Linux lists accept one package per line. The shared reader strips comments and blank lines, trims whitespace and removes duplicates.
