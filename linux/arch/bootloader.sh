@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source "$ROOT_DIR/linux/shared/config.sh"
 source "$ROOT_DIR/linux/arch/limine-menu.sh"
 
 check_encrypted_boot_prerequisites() {
@@ -44,21 +45,14 @@ encrypted_root_luks_uuid() {
   printf '%s\n' "$luks_uuid"
 }
 
-write_mkinitcpio_config() {
-  local config_name=$1
-
-  log "Configuring mkinitcpio"
-  sudo install -d /etc/mkinitcpio.conf.d
-  sudo tee "/etc/mkinitcpio.conf.d/$config_name" >/dev/null
-}
-
 write_systemd_mkinitcpio_config() {
-  local config_name=$1
-
-  {
-    cat
-    printf 'HOOKS=(base systemd plymouth autodetect microcode modconf kms keyboard sd-vconsole block sd-encrypt filesystems fsck)\n'
-  } | write_mkinitcpio_config "$config_name"
+  local config_name=$1 modules
+  modules=$(cat) || return
+  log "Configuring mkinitcpio"
+  install_config "/etc/mkinitcpio.conf.d/$config_name" <<EOF
+$modules
+HOOKS=(base systemd plymouth autodetect microcode modconf kms keyboard sd-vconsole block sd-encrypt filesystems fsck)
+EOF
 }
 
 write_limine_kernel_cmdline() {
@@ -70,23 +64,16 @@ EOF
 }
 
 write_limine_defaults() {
-  cat
+  cat || return
   cat "$ROOT_DIR/linux/arch/limine-defaults.conf"
 }
 
 configure_limine_config() {
-  local writer=$1 luks_uuid=$2
-  local config_dir
-
-  config_dir=$(mktemp -d)
-  if ! "$writer" "$luks_uuid" >"$config_dir/limine"; then
-    rm -rf "$config_dir"
-    die "Could not generate Limine configuration; boot configuration was not changed"
-  fi
-
-  sudo install -m 0644 "$config_dir/limine" /etc/default/limine
-
-  rm -rf "$config_dir"
+  local writer=$1 luks_uuid=$2 config
+  config=$("$writer" "$luks_uuid") || die "Could not generate Limine configuration"
+  [[ $config == *"rd.luks.name=$luks_uuid=root root=/dev/mapper/root "* ]] ||
+    die "Missing encrypted root settings in Limine configuration"
+  install_config /etc/default/limine <<<"$config"
 }
 
 validate_installed_limine_kernel_cmdlines() {

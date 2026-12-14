@@ -51,6 +51,14 @@ A failed command can leave earlier changes in place. There is no global dry run 
 
 The shared error handler omits command text and arguments. Tools may still print their own diagnostics. A subshell failure can point to its caller, and Bash 3.2 may report both a failing function and its pipeline. Usage errors and explicit prerequisite checks keep their own messages. Check the [Arch guide](arch.md) before rebooting after a bootloader failure.
 
+## Linux configuration writes
+
+The [Linux installer](../linux/shared/config.sh) stages each file in its destination directory. A rename replaces an existing file only after the write and checks succeed. For networkd and zram defaults, a hard link publishes the file only if the destination is still free. A custom file or symlink created during setup takes precedence.
+
+Arch checks shell syntax for Limine defaults and mkinitcpio, required sections in the supplied network and zram templates, and TOML syntax for greetd using Python. On the Pi, setup checks Python syntax before replacing the exporter and runs `systemd-analyze verify` on the service and timer before installing either unit.
+
+Each file is independent. If a later step fails, earlier replacements remain in place. Syntax checks cannot confirm that a machine will boot or that a service will start. Follow the platform guide before rebooting or retrying.
+
 ## Dotfiles and shell
 
 [Dotfiles setup](../common/rcm.sh) clones [tombell/dotfiles](https://github.com/tombell/dotfiles) when `~/.dotfiles` is absent. It leaves an existing checkout at its current revision. Update it yourself before setup if you need newer profiles.

@@ -86,7 +86,7 @@ check_prerequisites() {
     return
     ;;
   rpi)
-    check_commands apt-get systemctl getent python3
+    check_commands apt-get systemctl systemd-analyze getent python3
     getent group pi >/dev/null || die "The Pi backup directory requires the pi group"
     [[ -x /usr/bin/pihole-FTL ]] || warn "Install Pi-hole before the first scheduled export"
     check_dotfiles rpi

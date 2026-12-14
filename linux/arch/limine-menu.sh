@@ -4,7 +4,6 @@ set -euo pipefail
 configure_limine_menu() (
   log "Configuring Limine menu"
 
-  local menu_file
   menu_file=$(mktemp)
   trap 'rm -f "$menu_file"' EXIT
 
@@ -32,5 +31,6 @@ configure_limine_menu() (
     }
   ' "$ROOT_DIR/linux/arch/limine.conf" - >"$menu_file" || return 1
 
-  sudo install -m 0644 "$menu_file" /boot/limine.conf
+  grep -q "^default_entry:" "$menu_file" || die "Missing Limine menu defaults"
+  install_config /boot/limine.conf <"$menu_file"
 )
