@@ -205,6 +205,7 @@ EOF
   fi
 }
 
+setup_stage="Backup prerequisites"
 host=$1
 if ! command -v brew >/dev/null && [[ -x /opt/homebrew/bin/brew ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
@@ -212,13 +213,17 @@ fi
 require_command restic "run backups"
 
 log "Setting up backups on ${host}"
+setup_stage="Backup credentials"
 install_secrets
+setup_stage="SSH host verification"
 for ssh_host in "${ssh_hosts[@]}"; do
   trust_host_key "$ssh_host"
 done
+setup_stage="LaunchAgent installation"
 for job in "${jobs[@]}"; do
   IFS='|' read -r label hour command <<<"$job"
   install_job "$label" "$hour" "$command"
 done
+setup_stage="Backup checks"
 run_checks
 log "Backup setup complete"

@@ -24,6 +24,7 @@ brighid)
   ;;
 esac
 
+setup_stage="Mac configuration"
 export HOMEBREW_LAPTOP_MACHINE=$role
 mkdir -p "$HOME/.config/laptop"
 printf '%s\n' "$role" >"$HOME/.config/laptop/machine"
@@ -36,15 +37,21 @@ source "$ROOT_DIR/common/ssh.sh"
 source "$ROOT_DIR/macos/computer-name.sh"
 set_computer_name "$computer_name"
 
+setup_stage="Homebrew setup"
 source "$ROOT_DIR/macos/homebrew.sh"
 
+setup_stage="Login shell setup"
 source "$ROOT_DIR/macos/shell.sh"
 
+setup_stage="Dotfiles setup"
 setup_dotfiles "$1"
 
+setup_stage="SSH key setup"
 setup_ssh_key "Personal" "Personal"
 
+setup_stage="macOS preferences"
 source "$ROOT_DIR/macos/defaults.sh"
+setup_stage="Mise tool installation"
 source "$ROOT_DIR/common/mise.sh"
 
 log "macOS setup complete"
