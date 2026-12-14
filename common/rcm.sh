@@ -5,6 +5,7 @@ setup_dotfiles() {
   local profile="$HOME/.dotfiles/.rcm/$1"
   local config="$HOME/.rcrc"
 
+  ensure_dotfiles
   require_command rcup "set up dotfiles"
   [[ -f "$profile" ]] || die "Missing rcm profile $profile. Update ~/.dotfiles first."
   if [[ ! -e "$config" && ! -L "$config" ]]; then

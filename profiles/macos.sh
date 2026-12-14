@@ -40,7 +40,6 @@ source "$ROOT_DIR/macos/homebrew.sh"
 
 source "$ROOT_DIR/macos/shell.sh"
 
-ensure_dotfiles
 setup_dotfiles "$1"
 
 setup_ssh_key "Personal" "Personal"
