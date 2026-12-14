@@ -1,0 +1,36 @@
+# Setup guides
+
+Start with the [checkout instructions](../README.md#get-started). Run commands from `~/.laptop` as your regular user with sudo access. Use `./setup --help` to list the supported commands.
+
+| Goal | Guide |
+| --- | --- |
+| Configure Pyra, Mythra or Brighid | [macOS](macos.md) |
+| Set up a ThinkPad or T2 MacBook, then configure the desktop | [Arch Linux](arch.md) |
+| Configure the Pi and schedule Pi-hole exports | [Raspberry Pi](raspberry-pi.md) |
+| Connect the machines and schedule restic jobs | [Backups](backups.md) |
+
+## How setup runs
+
+[`setup`](../setup) selects a script in [profiles](../profiles). Each profile loads [bootstrap.sh](../common/bootstrap.sh), resolves the repository root and runs its steps in order. Most steps are sourced into the same Bash process and depend on variables or functions set by the profile. Run the entry point instead of invoking those files directly.
+
+A failed command can leave earlier changes in place. There is no global dry run or rollback. Read the last `==>` message, fix the cause and choose the narrowest applicable rerun below. Check the [Arch guide](arch.md) before rebooting after a bootloader failure.
+
+## Dotfiles and shell
+
+[Dotfiles setup](../common/rcm.sh) clones [tombell/dotfiles](https://github.com/tombell/dotfiles) when `~/.dotfiles` is absent. It leaves an existing checkout at its current revision. Update it yourself before setup if you need newer profiles.
+
+The expected target of `~/.rcrc` is `~/.dotfiles/.rcm/<profile>`. Macs use the lowercase host name, both Arch laptops use `arch`, and the Pi uses `rpi`. If setup reports a conflict, inspect `ls -l ~/.rcrc` and reconcile the existing configuration before retrying. Setup leaves a conflicting file or link alone.
+
+To sync links without repeating machine setup, preview with `lsrc -F`, then run `rcup` on macOS or Arch, or `rcup -K` on the Pi. Full setup also rebuilds the bat theme cache and sets fish as the login shell. Start a new login session to pick up the shell change.
+
+## SSH keys on macOS and Arch
+
+[SSH setup](../common/ssh.sh) reads missing files from the **Personal** SSH key item in the **Personal** 1Password vault. It uses the `private key` and `public key` fields for `~/.ssh/Personal` and `~/.ssh/Personal.pub`. See [1Password sign-in](backups.md#sign-in-to-1password) for terminal access.
+
+Existing files are retained. If only one file exists, check that it belongs to the same key before rerunning. Setup sets the directory mode to 700, the private key to 600 and the public key to 644. A rerun does not rotate an existing pair.
+
+## Changing the scripts
+
+Edit the relevant profile to change step order. Package selections live in the [Brewfile](../macos/Brewfile), [Arch lists](../linux/arch/packages) and [Pi list](../linux/debian/packages/apt.txt). Linux lists accept one package per line. The shared reader strips comments and blank lines, trims whitespace and removes duplicates.
+
+Run [`bin/check`](../bin/check) for ShellCheck and shfmt. It checks shell source and formatting. It does not run provisioning, validate the Brewfile or exercise the Python exporter.
