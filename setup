@@ -8,6 +8,9 @@ usage() {
 Usage:
   ./setup doctor [pyra|mythra|brighid|thinkpad|macbook|rpi]
   ./setup preflight <setup command below>
+  ./setup packages macos <pyra|mythra|brighid>
+  ./setup packages arch <thinkpad|macbook>
+  ./setup packages debian rpi
   ./setup arch os <thinkpad|macbook>
   ./setup arch user
   ./setup macos <pyra|mythra|brighid>
@@ -35,6 +38,10 @@ case "${1:-}:${2:-}" in
 doctor:*)
   shift
   exec bash "$setup_dir/profiles/doctor.sh" "$@"
+  ;;
+packages:*)
+  shift
+  exec bash "$setup_dir/profiles/packages.sh" "$@"
   ;;
 arch:os)
   shift 2
