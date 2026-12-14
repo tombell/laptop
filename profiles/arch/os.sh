@@ -23,7 +23,7 @@ source "$ROOT_DIR/linux/$machine/bootloader.sh"
 
 source "$ROOT_DIR/linux/arch/pacman.sh"
 source "$ROOT_DIR/linux/arch/aur.sh"
-ARCH_PACKAGE_PROFILE="$machine" source "$ROOT_DIR/linux/arch/packages.sh"
+source "$ROOT_DIR/linux/arch/packages.sh" "$machine"
 
 "install_${machine}_bootloader"
 source "$ROOT_DIR/linux/arch/snapshots.sh"

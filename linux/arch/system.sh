@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-system_machine=${1:-}
-case "$system_machine" in
-"" | thinkpad | macbook) ;;
-*) die "Usage: $0 [thinkpad|macbook]" ;;
-esac
+system_machine=$1
 
 require_regular_user "Arch system setup"
 
@@ -15,7 +11,7 @@ source "$ROOT_DIR/linux/arch/network.sh"
 source "$ROOT_DIR/linux/arch/zram.sh"
 source "$ROOT_DIR/linux/arch/services.sh"
 
-if [[ -n "$system_machine" && -f "$ROOT_DIR/linux/$system_machine/services.sh" ]]; then
+if [[ -f "$ROOT_DIR/linux/$system_machine/services.sh" ]]; then
   # shellcheck source=/dev/null
   source "$ROOT_DIR/linux/$system_machine/services.sh"
 fi

@@ -2,14 +2,7 @@
 set -euo pipefail
 
 package_dir="$ROOT_DIR/linux/arch/packages"
-package_profile="${ARCH_PACKAGE_PROFILE:-thinkpad}"
-
-case "$package_profile" in
-thinkpad | macbook) ;;
-*)
-  die "Unknown Arch package profile: $package_profile"
-  ;;
-esac
+package_profile=$1
 
 pacman_list=$(read_package_list "$package_dir/common/pacman.txt" "$package_dir/desktop/pacman.txt" "$package_dir/$package_profile/pacman.txt")
 if [[ -n "$pacman_list" ]]; then
