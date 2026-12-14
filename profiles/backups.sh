@@ -183,9 +183,11 @@ EOF
 
 run_checks() {
   local check failures=0
+  local -a args
 
   for check in "${checks[@]}"; do
-    if (cd "$HOME" && PATH="$HOME/.local/bin:$PATH" && eval "$check") >/dev/null 2>&1; then
+    read -r -a args <<<"$check"
+    if (cd "$HOME" && PATH="$HOME/.local/bin:$PATH" "${args[@]}") >/dev/null 2>&1; then
       log "OK: $check"
     else
       warn "${check} failed"
