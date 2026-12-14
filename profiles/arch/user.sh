@@ -16,13 +16,19 @@ log "Setting up Arch user configuration"
 source "$ROOT_DIR/common/rcm.sh"
 source "$ROOT_DIR/common/ssh.sh"
 
+setup_stage="Dotfiles setup"
 setup_dotfiles arch
+setup_stage="Desktop setup"
 source "$ROOT_DIR/linux/shared/desktop.sh"
+setup_stage="Audio setup"
 source "$ROOT_DIR/linux/shared/audio.sh"
 
+setup_stage="SSH key setup"
 setup_ssh_key "Personal" "Personal"
 
+setup_stage="Login shell setup"
 source "$ROOT_DIR/linux/shared/shell.sh"
+setup_stage="Mise tool installation"
 source "$ROOT_DIR/common/mise.sh"
 
 log "Arch user setup complete"

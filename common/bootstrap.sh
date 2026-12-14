@@ -4,6 +4,23 @@ set -euo pipefail
 setup_laptop_root() {
   ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
   export ROOT_DIR
+  setup_stage="Initialising setup"
+  set -E
+  trap 'report_setup_error "$?" "${BASH_SOURCE[0]:-setup}" "$LINENO"' ERR
+}
+
+report_setup_error() {
+  local status=$1 file=$2 line=$3
+
+  # Let the caller report failed substitutions. Bash 3.2 can skip the
+  # caller's ERR trap for a failing subshell, so report inside it there.
+  if [[ $- != *e* ]] || ((BASH_SUBSHELL > 0 && BASH_VERSINFO[0] >= 4)); then
+    return "$status"
+  fi
+
+  printf 'Error: %s failed (%s:%s, exit status %s)\n' \
+    "$setup_stage" "${file#"$ROOT_DIR"/}" "$line" "$status" >&2
+  exit "$status"
 }
 
 log() {

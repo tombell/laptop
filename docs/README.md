@@ -13,7 +13,9 @@ Start with the [checkout instructions](../README.md#get-started). Run commands f
 
 [`setup`](../setup) selects a script in [profiles](../profiles). Each profile loads [bootstrap.sh](../common/bootstrap.sh), resolves the repository root and runs its steps in order. Most steps are sourced into the same Bash process and depend on variables or functions set by the profile. Run the entry point instead of invoking those files directly.
 
-A failed command can leave earlier changes in place. There is no global dry run or rollback. Read the last `==>` message, fix the cause and choose the narrowest applicable rerun below. Check the [Arch guide](arch.md) before rebooting after a bootloader failure.
+A failed command can leave earlier changes in place. There is no global dry run or rollback. For unexpected command failures, the profile reports the active stage, source location and exit status on standard error. For example, `Error: Mac configuration failed (profiles/macos.sh:29, exit status 1)` points to the line to inspect. Check the preceding tool output for the cause, then choose the narrowest applicable rerun below.
+
+The shared error handler omits command text and arguments. Tools may still print their own diagnostics. A subshell failure can point to its caller, and Bash 3.2 may report both a failing function and its pipeline. Usage errors and explicit prerequisite checks keep their own messages. Check the [Arch guide](arch.md) before rebooting after a bootloader failure.
 
 ## Dotfiles and shell
 
