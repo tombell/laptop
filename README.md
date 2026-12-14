@@ -52,6 +52,10 @@ On macOS, setup sets the computer name and records the machine role in `~/.confi
 
 To reapply your Arch user settings later, run `./setup arch user` again. Run `./setup --help` to see all setup commands.
 
+## Check an existing machine
+
+Run `./setup doctor` as your regular user to check the current machine without applying changes. If detection fails, specify a profile, for example `./setup doctor thinkpad`. See [doctor checks](docs/README.md#check-an-existing-machine) for coverage and exit codes.
+
 ## Sync dotfiles
 
 Setup links `~/.rcrc` to the matching profile in `~/.dotfiles/.rcm`. Update existing dotfiles checkouts before running setup. If a different `~/.rcrc` exists, setup stops and leaves it in place.

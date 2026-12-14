@@ -25,6 +25,24 @@ The same machine names work as in regular setup. Run as your regular user. Mac a
 
 Exit status 0 means the checks passed, with any warnings shown above the success message. Invalid arguments return 2. For a failed prerequisite, fix the first reported problem and rerun the check. Then remove `preflight` to run setup. A successful check cannot guarantee that downloads, repository access or later configuration will succeed.
 
+## Check an existing machine
+
+Run `./setup doctor` from your regular login session after setup or when checking for configuration drift. It reports each check and a pass/fail count. It does not use sudo, change settings, load jobs, fetch secrets or run backups.
+
+On macOS it reads LocalHostName. On Arch it checks DMI hardware information for Apple or ThinkPad hardware. ARM Debian uses the Pi profile. To select a profile explicitly, run `./setup doctor` with one of the names below.
+
+| Profiles | Checks |
+| --- | --- |
+| All | Expected rcm profile and fish login shell |
+| `pyra`, `mythra`, `brighid` | Computer names, saved role, Homebrew and Brewfile dependencies |
+| `pyra`, `brighid` | Each expected backup LaunchAgent has a plist and is loaded in the user’s GUI session |
+| `thinkpad`, `macbook` | Installed Arch packages, enabled system services and active user audio and keyring services |
+| `rpi` | Debian packages, enabled and active Pi-hole timer, and a nonempty export archive |
+
+Macs and Arch laptops also check SSH key ownership and permissions and run `mise ls --missing --offline` from the home directory. A loaded job or existing archive does not establish that the latest backup succeeded. See the [backup logs](backups.md#verify-and-troubleshoot) or [Pi export checks](raspberry-pi.md#verify-the-pi-hole-export) to investigate.
+
+Exit status 0 means all checks passed. Status 1 indicates failed checks or an undetected or incompatible machine. Status 2 means invalid arguments. To investigate a failed Brewfile check, run `brew bundle check --no-upgrade --verbose --file macos/Brewfile` from the repository root.
+
 ## How setup runs
 
 [`setup`](../setup) selects a script in [profiles](../profiles). Each profile loads [bootstrap.sh](../common/bootstrap.sh), resolves the repository root and runs its steps in order. Most steps are sourced into the same Bash process and depend on variables or functions set by the profile. Run the entry point instead of invoking those files directly.

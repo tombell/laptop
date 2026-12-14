@@ -6,7 +6,8 @@ setup_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 usage() {
   cat <<'EOF_USAGE'
 Usage:
-  ./setup preflight <command below>
+  ./setup doctor [pyra|mythra|brighid|thinkpad|macbook|rpi]
+  ./setup preflight <setup command below>
   ./setup arch os <thinkpad|macbook>
   ./setup arch user
   ./setup macos <pyra|mythra|brighid>
@@ -20,7 +21,7 @@ EOF_USAGE
 
 if [[ ${1:-} == preflight ]]; then
   shift
-  if [[ $# -eq 0 ]]; then
+  if [[ $# -eq 0 || $1 == doctor ]]; then
     usage >&2
     exit 2
   fi
@@ -30,6 +31,10 @@ fi
 case "${1:-}:${2:-}" in
 : | --help: | -h:)
   usage
+  ;;
+doctor:*)
+  shift
+  exec bash "$setup_dir/profiles/doctor.sh" "$@"
   ;;
 arch:os)
   shift 2
