@@ -149,3 +149,23 @@ install_limine_bootloader() {
   log "Installing Limine bootloader"
   sudo limine-install --fallback
 }
+
+prepare_bootloader() {
+  log "Checking $1 boot prerequisites"
+
+  check_encrypted_boot_prerequisites
+  encrypted_root_luks_uuid >/dev/null
+}
+
+install_bootloader() {
+  local machine_name=$1 kernel=$2 luks_uuid
+  luks_uuid=$(encrypted_root_luks_uuid)
+
+  log "Configuring $machine_name encrypted boot"
+  configure_limine_config write_machine_limine_config "$luks_uuid"
+  configure_boot_modules
+  configure_limine_menu
+
+  validate_installed_limine_kernel_cmdlines "$luks_uuid" "$kernel" "$kernel-fallback"
+  install_limine_bootloader
+}

@@ -8,8 +8,14 @@ setup_laptop_root
 
 machine=${1:-}
 case "$machine" in
-thinkpad) machine_name=ThinkPad ;;
-macbook) machine_name="T2 MacBook" ;;
+thinkpad)
+  machine_name=ThinkPad
+  kernel=linux
+  ;;
+macbook)
+  machine_name="T2 MacBook"
+  kernel=linux-t2
+  ;;
 *) usage_error "./setup arch os thinkpad|macbook" ;;
 esac
 
@@ -19,13 +25,13 @@ log "Setting up Arch Linux on $machine_name"
 source "$ROOT_DIR/linux/arch/bootloader.sh"
 # shellcheck source=linux/thinkpad/bootloader.sh
 source "$ROOT_DIR/linux/$machine/bootloader.sh"
-"prepare_${machine}_bootloader"
+prepare_bootloader "$machine_name"
 
 source "$ROOT_DIR/linux/arch/pacman.sh"
 source "$ROOT_DIR/linux/arch/aur.sh"
 source "$ROOT_DIR/linux/arch/packages.sh" "$machine"
 
-"install_${machine}_bootloader"
+install_bootloader "$machine_name" "$kernel"
 source "$ROOT_DIR/linux/arch/snapshots.sh"
 source "$ROOT_DIR/linux/arch/system.sh" "$machine"
 
