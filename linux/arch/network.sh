@@ -21,7 +21,7 @@ done
 if [[ "$keep_existing_network" == false ]]; then
   for network_file in "$network_templates"/*.network; do
     dest_file="$network_dest/${network_file##*/}"
-    [[ -e "$dest_file" || -L "$dest_file" ]] || sudo install -Dm644 "$network_file" "$dest_file"
+    [[ -e "$dest_file" || -L "$dest_file" ]] || install_config "$dest_file" create <"$network_file"
   done
 else
   log "Keeping existing networkd configuration"

@@ -34,6 +34,7 @@ pipewire-jack # Provide JACK compatibility through PipeWire.
 pipewire-pulse # Provide PulseAudio compatibility through PipeWire.
 plymouth # Graphical boot splash and encrypted-root prompt for both Arch profiles.
 power-profiles-daemon # Power-profile service used by the Quickshell bar.
+python # Parse the generated greetd configuration with tomllib before installation.
 ripgrep # Search source code and configuration from the terminal and editor.
 snap-pac # Create Snapper snapshots around pacman transactions.
 snapper # Configure and manage root and home Btrfs snapshots.

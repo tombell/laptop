@@ -11,6 +11,5 @@ configure_boot_modules() {
   write_systemd_mkinitcpio_config 10-t2-encryption.conf <<'EOF'
 MODULES=(t2bce_dma t2bce_core t2bce_vhci usbhid hid_apple)
 EOF
-  sudo install -d /etc/modules-load.d
-  echo t2bce_vhci | sudo tee /etc/modules-load.d/t2.conf >/dev/null
+  install_config /etc/modules-load.d/t2.conf <<<t2bce_vhci
 }

@@ -18,7 +18,8 @@ EOF
 )
 
 if ! cmp -s /etc/greetd/config.toml <<<"$greetd_config"; then
-  sudo tee /etc/greetd/config.toml <<<"$greetd_config" >/dev/null
+  python3 -c 'import sys, tomllib; tomllib.load(sys.stdin.buffer)' <<<"$greetd_config"
+  install_config /etc/greetd/config.toml <<<"$greetd_config"
 fi
 
 sudo systemctl enable greetd.service
