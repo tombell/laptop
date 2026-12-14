@@ -10,3 +10,5 @@ done < <(git ls-files --cached --others --exclude-standard 'setup' 'bin/*' '*.sh
 
 shellcheck -x "${scripts[@]}"
 shfmt -i 2 -d "${scripts[@]}"
+
+python3 -B -m unittest discover -s tests -v
