@@ -51,6 +51,10 @@ systemctl --user show-environment >/dev/null
 
 The [user profile](../profiles/arch/user.sh) applies the `arch` dotfiles, configures GNOME Keyring, installs the custom Iosevka font, applies GTK settings and enables PipeWire and WirePlumber. It then sets up [SSH keys](README.md#ssh-keys-on-macos-and-arch), fish and mise. If the session check fails, log in locally as the user and retry.
 
+### Updating the custom font
+
+[Font setup](../linux/shared/fonts.sh) checks the downloaded ZIP against `FONT_SHA256` before extraction. When updating `FONT_VERSION`, copy the matching ZIP digest from the [custom Homebrew cask](https://github.com/tombell/homebrew-formulae/blob/HEAD/Casks/font-iosevka-custom.rb) for that release. Update both values together. If verification fails, check the release and archive before retrying. A matching installed version skips the download.
+
 ## Verify and rerun
 
 ```sh

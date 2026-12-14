@@ -17,6 +17,8 @@ Choose one command. The choice changes the Mac’s name as well as the software 
 3. Setup registers fish in `/etc/shells`, changes the login shell and applies [dotfiles and SSH keys](README.md#dotfiles-and-shell). Have 1Password ready for the first run.
 4. [macOS defaults](../macos/defaults.sh) applies personal preferences, including hiding desktop widgets, disabling automatic text substitutions and setting the screen saver idle time to zero. Setup restarts Dock and Finder if either exported preference domain changed. It then runs `mise install` if available.
 
+If Homebrew is missing, setup downloads the current installer over HTTPS into a temporary directory. Setup stops if the transfer fails, the file is empty or Bash rejects its syntax. The installer follows upstream HEAD and has no pinned checksum.
+
 ## Check or reapply packages
 
 From `~/.laptop`, check the recorded role, local name and bundle after signing in again.
