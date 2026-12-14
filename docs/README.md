@@ -33,6 +33,8 @@ Existing files are retained. If only one file exists, check that it belongs to t
 
 Edit the relevant profile to change step order. Package selections live in the [Brewfile](../macos/Brewfile), [Arch lists](../linux/arch/packages) and [Pi list](../linux/debian/packages/apt.txt). Linux lists accept one package per line. The shared reader strips comments and blank lines, trims whitespace and removes duplicates.
 
-Run [`bin/check`](../bin/check) for ShellCheck and shfmt. It checks shell source and formatting. It does not run provisioning, validate the Brewfile or exercise the Python exporter.
+Run [`bin/check`](../bin/check) before committing. The [GitHub Actions workflow](../.github/workflows/check.yml) runs the same command on Ubuntu and macOS for pushes and pull requests. It requires Bash, ShellCheck, shfmt, Ruby and Python 3.
+
+Checks cover shell linting and formatting, Ruby syntax in the Brewfile, Python syntax in the Pi-hole exporter, local Markdown links and headings, and setup behaviour. External URLs are skipped.
 
 The behavioural tests use Python 3’s standard library. Run just the tests with `python3 -B -m unittest discover -s tests -v`. Each test gets a temporary home and a restricted command path. The tests exercise shell scripts with stand-ins for external commands and parse generated LaunchAgent files directly. They do not install packages or boot a machine.
