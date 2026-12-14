@@ -1,5 +1,7 @@
 # Arch Linux setup
 
+For a fresh disk or an unbootable system, start with [Arch installation and recovery](arch-recovery.md).
+
 Use an installed Arch system with a regular sudo user. Run the OS profile once for the hardware, then the user profile from a logged-in session **before rebooting**. For routine desktop changes, skip straight to [user setup](#user-setup).
 
 ## Check the disk layout first

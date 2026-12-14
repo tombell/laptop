@@ -5,6 +5,7 @@ Start with the [checkout instructions](../README.md#get-started). Run commands f
 | Goal | Guide |
 | --- | --- |
 | Configure Pyra, Mythra or Brighid | [macOS](macos.md) |
+| Prepare disks, repair Limine or restore a Snapper snapshot | [Arch installation and recovery](arch-recovery.md) |
 | Set up a ThinkPad or T2 MacBook, then configure the desktop | [Arch Linux](arch.md) |
 | Configure the Pi and schedule Pi-hole exports | [Raspberry Pi](raspberry-pi.md) |
 | Connect the machines and schedule restic jobs | [Backups](backups.md) |
