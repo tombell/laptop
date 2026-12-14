@@ -21,11 +21,6 @@ brighid)
     "Pi B2 restic repository/password|.config/rpi-backup/b2/repository-password"
     "Backup health checks/Pi|.config/rpi-backup/healthchecks-url"
   )
-  jobs=(
-    "local.brighid-backup-b2|2|brighid-backup --b2"
-    "local.brighid-backup|3|brighid-backup"
-    "local.rpi-backup|6|rpi-backup"
-  )
   ssh_hosts=(rpi.local)
   checks=(
     "brighid-backup --b2 cat config"
@@ -42,10 +37,6 @@ pyra)
     "Backblaze B2 App Key/Application key|.config/pyra-backup/application-key"
     "Pyra T5 restic repository/password|.config/pyra-backup/t5/repository-password"
   )
-  jobs=(
-    "local.pyra-backup|18|pyra-backup --b2"
-    "local.pyra-backup-t5|19|pyra-backup"
-  )
   ssh_hosts=(brighid.local)
   checks=(
     "pyra-backup --b2 cat config"
@@ -57,6 +48,7 @@ pyra)
   ;;
 esac
 
+source "$ROOT_DIR/macos/backup-jobs.sh" "$1"
 preflight_only backups "$1"
 
 install_secrets() {

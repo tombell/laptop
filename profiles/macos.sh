@@ -6,23 +6,7 @@ setup_laptop_root
 
 [[ $# -eq 1 ]] || usage_error "./setup macos pyra|mythra|brighid"
 
-case "${1:-}" in
-pyra)
-  computer_name=Pyra
-  role=personal
-  ;;
-mythra)
-  computer_name=Mythra
-  role=personal
-  ;;
-brighid)
-  computer_name=Brighid
-  role=mini
-  ;;
-*)
-  usage_error "./setup macos pyra|mythra|brighid"
-  ;;
-esac
+source "$ROOT_DIR/macos/machine.sh" "$1"
 
 setup_stage="Mac configuration"
 export HOMEBREW_LAPTOP_MACHINE=$role
