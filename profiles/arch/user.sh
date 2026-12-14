@@ -6,6 +6,8 @@ setup_laptop_root
 
 [[ $# -eq 0 ]] || usage_error "./setup arch user"
 
+preflight_only arch-user
+
 require_regular_user "setup arch user"
 systemctl --user show-environment >/dev/null || {
   die "A running systemd user session is required for user configuration"

@@ -6,6 +6,7 @@ setup_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 usage() {
   cat <<'EOF_USAGE'
 Usage:
+  ./setup preflight <command below>
   ./setup arch os <thinkpad|macbook>
   ./setup arch user
   ./setup macos <pyra|mythra|brighid>
@@ -16,6 +17,15 @@ Run Arch OS setup first, then user configuration. Use arch user for routine reru
 Run backups after macOS setup on Pyra or Brighid. It is safe to rerun.
 EOF_USAGE
 }
+
+if [[ ${1:-} == preflight ]]; then
+  shift
+  if [[ $# -eq 0 ]]; then
+    usage >&2
+    exit 2
+  fi
+  export LAPTOP_PREFLIGHT=1
+fi
 
 case "${1:-}:${2:-}" in
 : | --help: | -h:)

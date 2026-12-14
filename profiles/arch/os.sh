@@ -19,6 +19,8 @@ macbook)
 *) usage_error "./setup arch os thinkpad|macbook" ;;
 esac
 
+preflight_only arch-os "$machine"
+
 require_regular_user "setup arch os $machine"
 log "Setting up Arch Linux on $machine_name"
 

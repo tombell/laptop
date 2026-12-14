@@ -29,6 +29,8 @@ cd ~/.laptop
 
 ## Run setup
 
+To check prerequisites first, insert `preflight` before any command below, for example `./setup preflight macos pyra`. The [preflight guide](docs/README.md#check-prerequisites) explains what each check covers and when sudo can prompt.
+
 | Machine                          | Command                    |
 | -------------------------------- | -------------------------- |
 | Personal Mac (`Pyra`)            | `./setup macos pyra`       |
