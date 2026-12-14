@@ -25,6 +25,21 @@ The same machine names work as in regular setup. Run as your regular user. Mac a
 
 Exit status 0 means the checks passed, with any warnings shown above the success message. Invalid arguments return 2. For a failed prerequisite, fix the first reported problem and rerun the check. Then remove `preflight` to run setup. A successful check cannot guarantee that downloads, repository access or later configuration will succeed.
 
+## Install packages only
+
+Use these commands to apply package list changes on a machine that already has its package managers. Run one command for the intended machine. To check prerequisites first, insert `preflight`, for example `./setup preflight packages arch macbook`. Linux checks may prompt for sudo.
+
+| Command | Behaviour |
+| --- | --- |
+| `./setup packages macos pyra` or `./setup packages macos mythra` | Run Homebrew Bundle for the personal role |
+| `./setup packages macos brighid` | Run Homebrew Bundle for the mini role |
+| `./setup packages arch thinkpad` or `./setup packages arch macbook` | Install common, desktop and hardware packages with pacman and yay |
+| `./setup packages debian rpi` | Refresh the apt index and install the Pi package list |
+
+Homebrew must already be installed. Bundle can upgrade dependencies. The chosen role applies only to this run and leaves the saved role and computer name alone. Arch requires pacman and yay. Keep the system up to date separately. The command uses the current pacman databases and skips the full OS profile’s system upgrade and edits to pacman and makepkg settings.
+
+Package managers still run their normal hooks. Setup skips bootloader configuration, service setup, dotfiles, shell changes, credentials and preferences. Removing an entry from a list does not request its removal from the machine.
+
 ## Check an existing machine
 
 Run `./setup doctor` from your regular login session after setup or when checking for configuration drift. It reports each check and a pass/fail count. It does not use sudo, change settings, load jobs, fetch secrets or run backups.

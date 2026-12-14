@@ -31,22 +31,22 @@ check_backup_prerequisites() {
 check_prerequisites() {
   local target=$1 machine=${2:-} os arch
   log "Checking prerequisites for $*"
-  require_regular_user "preflight"
+  require_regular_user "setup"
   os=$(uname -s)
   arch=$(uname -m)
 
   case "$target" in
-  macos | backups)
+  macos | backups | macos-packages)
     [[ $os == Darwin ]] || die "This profile requires macOS"
     if ! command -v brew >/dev/null && [[ -x /opt/homebrew/bin/brew ]]; then
       export PATH="/opt/homebrew/bin:$PATH"
     fi
     ;;
-  arch-os | arch-user)
+  arch-os | arch-user | arch-packages)
     [[ $os == Linux && -f /etc/arch-release && $arch == x86_64 ]] ||
       die "This profile requires x86_64 Arch Linux"
     ;;
-  rpi)
+  rpi | debian-packages)
     [[ $os == Linux && -f /etc/debian_version ]] || die "Expected a Debian-based system"
     case "$arch" in
     arm* | aarch64) ;;
@@ -57,6 +57,18 @@ check_prerequisites() {
 
   source "$ROOT_DIR/common/rcm.sh"
   case "$target" in
+  macos-packages)
+    check_commands brew
+    return
+    ;;
+  arch-packages)
+    check_commands pacman yay
+    read_package_list "$ROOT_DIR/linux/arch/packages"/{common,desktop,"$machine"}/{pacman,aur}.txt >/dev/null
+    ;;
+  debian-packages)
+    check_commands apt-get
+    read_package_list "$ROOT_DIR/linux/debian/packages/apt.txt" >/dev/null
+    ;;
   macos)
     check_commands xcode-select curl git scutil dscl chsh
     xcode-select -p >/dev/null 2>&1 || die "Install Command Line Tools with xcode-select --install"

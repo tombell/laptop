@@ -27,6 +27,6 @@ scutil --get LocalHostName
 brew bundle check --file macos/Brewfile
 ```
 
-To apply package changes alone, run `brew bundle --file macos/Brewfile`. The Brewfile reads `HOMEBREW_LAPTOP_MACHINE` first, then the saved role. If the wrong apps appear, check both values. A full profile rerun also reapplies naming and preferences.
+To apply package changes alone, run `./setup packages macos pyra` (substitute `mythra` or `brighid` as appropriate). This passes the selected role to Homebrew for the current run. The Brewfile reads `HOMEBREW_LAPTOP_MACHINE` first, then the saved role. If the wrong apps appear, check both values. A full profile rerun also reapplies naming and preferences.
 
 Pyra and Brighid have a separate [backup setup](backups.md). Mythra has no backup profile.

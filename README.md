@@ -52,6 +52,10 @@ On macOS, setup sets the computer name and records the machine role in `~/.confi
 
 To reapply your Arch user settings later, run `./setup arch user` again. Run `./setup --help` to see all setup commands.
 
+## Install packages only
+
+On a configured machine, run `./setup packages macos pyra`, `./setup packages arch thinkpad` or `./setup packages debian rpi` with the matching machine name. See [package maintenance](docs/README.md#install-packages-only) for prerequisites and update behaviour.
+
 ## Check an existing machine
 
 Run `./setup doctor` as your regular user to check the current machine without applying changes. If detection fails, specify a profile, for example `./setup doctor thinkpad`. See [doctor checks](docs/README.md#check-an-existing-machine) for coverage and exit codes.

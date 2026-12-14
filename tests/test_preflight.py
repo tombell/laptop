@@ -38,15 +38,18 @@ class PreflightTests(unittest.TestCase):
 
     def test_invalid_arguments(self):
         for args in ("", "arch os", "arch user extra", "backups mythra",
-                     "macos unknown", "debian rpi extra"):
+                     "macos unknown", "debian rpi extra", "packages",
+                     "packages macos unknown", "packages arch pyra",
+                     "packages debian rpi extra"):
             with self.subTest(args=args):
                 self.assertIn("Usage:", self.check(args, 2))
 
     @unittest.skipIf(os.geteuid() == 0, "Setup requires a regular user")
     def test_wrong_platform(self):
-        for args in ("arch os macbook", "arch os thinkpad", "arch user", "debian rpi"):
+        for args in ("arch os macbook", "arch os thinkpad", "arch user", "debian rpi",
+                     "packages arch thinkpad", "packages debian rpi"):
             with self.subTest(args=args):
-                self.assertIn("Arch Linux" if args.startswith("arch") else "Debian",
+                self.assertIn("Arch Linux" if "arch" in args else "Debian",
                               self.check(args, 1))
 
     @unittest.skipIf(os.geteuid() == 0, "Setup requires a regular user")
@@ -86,3 +89,24 @@ class PreflightTests(unittest.TestCase):
         self.check("backups pyra")
         self.assertFalse((self.home / ".config").exists())
         self.assertFalse((self.home / "Library").exists())
+
+    @unittest.skipIf(os.geteuid() == 0, "Setup requires a regular user")
+    def test_packages_only_uses_the_requested_role_without_saving_it(self):
+        self.stub("brew", 'echo "$HOMEBREW_LAPTOP_MACHINE $*" >> "$HOME/calls"')
+        saved = self.home / ".config/laptop/machine"
+        saved.parent.mkdir(parents=True)
+        saved.write_text("mini\n")
+        calls = self.home / "calls"
+        for host, role in (("pyra", "personal"), ("mythra", "personal"), ("brighid", "mini")):
+            with self.subTest(host=host):
+                self.check(f"packages macos {host}")
+                self.assertFalse(calls.exists())
+                subprocess.run(
+                    ["./setup", "packages", "macos", host], cwd=ROOT, check=True,
+                    env={"HOME": str(self.home), "PATH": str(self.bin)},
+                    capture_output=True,
+                )
+                self.assertEqual(calls.read_text(), f"{role} bundle --file {ROOT}/macos/Brewfile\n")
+                calls.unlink()
+                self.assertEqual(saved.read_text(), "mini\n")
+                self.assertFalse((self.home / ".dotfiles").exists())
