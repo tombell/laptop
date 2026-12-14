@@ -11,4 +11,6 @@ done < <(git ls-files --cached --others --exclude-standard 'setup' 'bin/*' '*.sh
 shellcheck -x "${scripts[@]}"
 shfmt -i 2 -d "${scripts[@]}"
 
+ruby -c macos/Brewfile
+python3 -c 'import pathlib, sys; p = pathlib.Path(sys.argv[1]); compile(p.read_bytes(), str(p), "exec")' linux/debian/backups/rpi-pihole-export
 python3 -B -m unittest discover -s tests -v
