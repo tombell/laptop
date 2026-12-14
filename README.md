@@ -62,4 +62,4 @@ After macOS setup, run `./setup backups pyra` or `./setup backups brighid` on th
 
 ## Develop
 
-Run `bin/check` before committing. It runs shellcheck and shfmt (`-i 2`). Install them with `brew install shellcheck shfmt`.
+Run `bin/check` before committing. It runs the Python 3 behavioural tests, ShellCheck and shfmt (`-i 2`). Install the shell tools with `brew install shellcheck shfmt`.
