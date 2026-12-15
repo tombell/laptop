@@ -1,6 +1,6 @@
 # Arch installation and recovery
 
-For the AMD ThinkPad and Intel T2 MacBook Air. The [Arch setup guide](arch.md) covers the scripts once Arch is running. This guide covers the steps before setup and the way back in if boot fails.
+Use this guide to prepare an AMD ThinkPad or Intel T2 MacBook Air, or to recover one that won't boot. Once Arch runs, follow the [Arch setup guide](arch.md).
 
 | Situation | Start here |
 | --- | --- |
@@ -11,15 +11,23 @@ For the AMD ThinkPad and Intel T2 MacBook Air. The [Arch setup guide](arch.md) c
 
 ## Prepare the disk
 
-Back up the machine and verify that you can read the backup from another system. Keep a bootable USB, the LUKS passphrase and a copy of the EFI partition off the laptop. Use the [Arch installation guide](https://wiki.archlinux.org/title/Installation_guide) for the base install. Run live-media commands below as root in Bash. Stop at any unexpected result.
+Back up the laptop. Check that you can read the backup on another machine. Keep a bootable USB drive, the LUKS passphrase and a copy of the EFI partition somewhere you can reach if the laptop won't boot.
 
-**T2 MacBook Air.** Follow the [T2 pre-install guide](https://wiki.t2linux.org/guides/preinstall/) to allocate Linux space in Disk Utility, configure external boot in macOS Recovery and prepare T2-compatible media. Hold Option at startup to select the USB. Test the keyboard and network before changing partitions. Keep a USB keyboard and wired networking available. Preserve macOS, Recovery and the existing Apple EFI files.
+Follow the [Arch installation guide](https://wiki.archlinux.org/title/Installation_guide) for the base system. Run the live USB commands as root in Bash. Stop if a command gives an unexpected result.
 
-Use the [T2 Arch instructions](https://wiki.t2linux.org/distributions/arch/installation/) to configure the package repository in both the live environment and the installed system. Arrange [Broadcom firmware](https://wiki.t2linux.org/guides/wifi-bluetooth/) before relying on Wi-Fi. Check availability of the [exact package names](../linux/arch/packages/macbook/pacman.txt) with `pacman -Si linux-t2 apple-bcm-firmware apple-t2-audio-config t2fanrd`. If the repository offers a firmware fetcher instead, resolve that difference before running the OS profile.
+### Prepare the T2 MacBook Air
+
+Follow the [T2 pre-install guide](https://wiki.t2linux.org/guides/preinstall/) to prepare a compatible USB drive and allow external boot in macOS Recovery. Hold Option at startup to select the drive. Test the keyboard and network before you change any partitions. Keep a USB keyboard and a wired connection handy.
+
+Use Disk Utility to make room for Linux. Preserve macOS, Recovery and the Apple EFI files.
+
+Follow the [T2 Arch instructions](https://wiki.t2linux.org/distributions/arch/installation/) to add the package repository to both the live environment and the installed system. Set up [Broadcom firmware](https://wiki.t2linux.org/guides/wifi-bluetooth/) before you rely on Wi-Fi.
+
+Run `pacman -Si linux-t2 apple-bcm-firmware apple-t2-audio-config t2fanrd` to check the [packages the profile requests](../linux/arch/packages/macbook/pacman.txt). If the repository offers a firmware fetcher instead of `apple-bcm-firmware`, resolve the mismatch before you run the OS profile.
 
 ### Target layout
 
-Boot the USB in UEFI mode and identify partitions by model, size, filesystem and UUID.
+Boot the USB in UEFI mode. Use the model, size, filesystem and UUID to identify each partition. In the commands below, `ESP` refers to the EFI system partition.
 
 ```sh
 test -d /sys/firmware/efi && echo UEFI
@@ -29,12 +37,14 @@ blkid
 
 | Layer | What the scripts expect |
 | --- | --- |
-| EFI system partition (ESP) | FAT mounted at `/boot`, with room for the unified kernel images (UKIs) and any existing loaders |
+| EFI system partition | FAT mounted at `/boot`, with room for the unified kernel images and any existing loaders |
 | Linux partition | One [LUKS container](https://wiki.archlinux.org/title/Dm-crypt/Encrypting_an_entire_system) opened directly as `/dev/mapper/root` |
 | Inside the mapping | Btrfs with subvolume `@` mounted at `/` |
 | Home | A separate Btrfs subvolume. The examples use a sibling named `@home` mounted at `/home` |
 
-For a **new installation only**, use the Arch guides to partition the available space, create LUKS on the new Linux partition, open it as `root` and create Btrfs inside the mapping. Format only newly allocated filesystems. **Never format a shared ESP or an existing volume during recovery.** Inspect the available ESP space before committing to this layout. The [Limine settings](../linux/arch/limine-defaults.conf) assume the whole ESP is mounted at `/boot`.
+**Never format a shared EFI system partition or an existing volume during recovery.** The [Limine settings](../linux/arch/limine-defaults.conf) expect the entire EFI system partition at `/boot`. Check that it has enough free space for the kernel images.
+
+For a new installation, follow the Arch guides to partition the free space. Create a LUKS container on the new Linux partition. Open it as `root` and create Btrfs inside the mapping. Format only the new filesystems.
 
 On a fresh, empty Btrfs filesystem with `/mnt` unused, create the two siblings. Replace the ESP placeholder with the FAT filesystem UUID shown by `lsblk`.
 
@@ -51,13 +61,17 @@ findmnt -R /mnt
 df -h /mnt/boot
 ```
 
-Leave `.snapshots` creation to [Snapper setup](../linux/arch/snapshots.sh). After installing the base packages, review `genfstab -U /mnt` before saving entries to `/mnt/etc/fstab` once. Keep the named subvolume paths and remove any fixed `subvolid=` options for them. A restored snapshot gets a new ID. Verify the FAT UUID maps to `/boot`.
+Let [Snapper setup](../linux/arch/snapshots.sh) create `.snapshots`. After you install the base packages, review the output of `genfstab -U /mnt`. Save the entries to `/mnt/etc/fstab` once.
+
+Keep the subvolume names and remove fixed `subvolid=` options for those mounts. A restored snapshot gets a new ID. Check that the FAT UUID maps to `/boot`.
 
 ### Get to the first login
 
-Finish the Arch installation, including locale, clock, networking, a regular user with sudo access, Git, Btrfs tools, cryptsetup and a working encrypted boot path. Use `linux` and AMD microcode on the ThinkPad or `linux-t2` and Intel microcode on the MacBook. The T2 keyboard must work in the initramfs to enter the passphrase. See the [T2 modules](../linux/macbook/bootloader.sh) and [shared hooks](../linux/arch/bootloader.sh).
+Set the locale and clock, configure networking and create a regular user with sudo access. Install Git, Btrfs tools and cryptsetup. Use `linux` and AMD microcode on the ThinkPad or `linux-t2` and Intel microcode on the MacBook.
 
-The first boot needs a loader and initramfs supplied by the base installation. The laptop scripts run later. Keep the original loader available until you have tested Limine. Back up any existing `EFI/BOOT/BOOTX64.EFI` before setup replaces the fallback loader.
+Set up encrypted boot before you restart. On the T2, the initramfs must load the keyboard drivers so you can enter the passphrase. Check the [T2 modules](../linux/macbook/bootloader.sh) and [shared hooks](../linux/arch/bootloader.sh).
+
+The base installation must supply the loader and initramfs for the first boot. Keep that loader until you've tested Limine. Back up any existing `EFI/BOOT/BOOTX64.EFI` before setup replaces the fallback loader.
 
 Boot the installed system, log in as the intended desktop user and [clone the repository](../README.md#get-started). From `~/.laptop`, choose one machine. Substitute `macbook` for `thinkpad` on the T2.
 
@@ -68,7 +82,7 @@ Boot the installed system, log in as the intended desktop user and [clone the re
 ./setup arch user
 ```
 
-Check each command succeeded before continuing. Use a real login session for the user phase. The [OS profile](../profiles/arch/os.sh) configures automatic Hyprland login for the invoking user. Complete the [pre-reboot checks](arch.md#verify-and-rerun) while the current system is still available.
+Wait for each command to succeed before you run the next. Run the user steps in a login session. The [OS profile](../profiles/arch/os.sh) logs the user who runs it into Hyprland automatically at boot. Complete the [pre-reboot checks](arch.md#verify-and-rerun) before you restart.
 
 ## Verify the first boot
 
@@ -99,7 +113,9 @@ Expect `/@` for root, a distinct home subvolume, the FAT ESP and both Snapper co
 
 ### Mount the installed system
 
-From the live USB repeat the disk identification checks above. Use the **outer crypto_LUKS UUID** for `LUKS`, and the FAT UUID for `ESP`. Confirm `/mnt` and the mapper name `root` are unused. These commands assume an intact filesystem and a closed mapping. If you see I/O errors or suspect disk damage, stop and preserve the disk before attempting repairs.
+Boot the live USB and repeat the disk checks above. Set `LUKS` to the device with the **outer crypto_LUKS UUID** and `ESP` to the device with the FAT UUID. Check that `/mnt` and the mapper name `root` are free and that the mapping is closed.
+
+These steps assume the filesystem is intact. If you see I/O errors or suspect disk damage, stop and preserve the disk before attempting repairs.
 
 ```sh
 LUKS=/dev/disk/by-uuid/REPLACE_WITH_LUKS_UUID
@@ -111,7 +127,9 @@ btrfs subvolume list /mnt
 cat /mnt/@/etc/fstab
 ```
 
-For a [whole-root snapshot restore](#restore-the-root-subvolume), stay at this top-level mount. For a boot repair, switch to the installed root below. Mount any other required subvolumes according to its fstab. Omit the `@home` mount if home is nested inside `@`.
+**For a [whole-root snapshot restore](#restore-the-root-subvolume), stop at the top-level mount.**
+
+For a boot repair, switch to the installed root below. Skip the `@home` mount if home sits inside `@`. Mount any other required subvolumes according to the installed system's fstab before you enter the chroot.
 
 ```sh
 umount /mnt
@@ -125,7 +143,7 @@ arch-chroot /mnt
 
 ### Repair the kernel and loader
 
-Inside the chroot, or as root on the running installation, inspect the target kernel. Set `kernel=linux-t2` on the MacBook. The live USB’s `uname -r` and `/proc/cmdline` describe the rescue system.
+Run these checks inside the chroot or as root on the installed system. On the MacBook, replace the first line with `kernel=linux-t2`. When you boot from USB, `uname -r` and `/proc/cmdline` describe the rescue system.
 
 ```sh
 kernel=linux
@@ -139,9 +157,13 @@ limine-entry-tool --get-cmdline "$kernel-fallback"
 
 Compare the effective options with `rd.luks.name=<outer LUKS UUID>=root`, `root=/dev/mapper/root` and `rootflags=subvol=@`. Check for conflicting overrides. The hooks must include `systemd` and `sd-encrypt`. Compare modules against the [ThinkPad](../linux/thinkpad/bootloader.sh) or [T2](../linux/macbook/bootloader.sh) profile.
 
-If a kernel package is incomplete, restore a consistent package set before rebuilding. With working repositories, `pacman -Syu "$kernel"` performs a full upgrade and reinstalls the selected kernel. If the new kernel itself caused the regression, consult [Arch package downgrades](https://wiki.archlinux.org/title/Downgrading_packages) for restoring matching cached packages or use a known-good root snapshot. Avoid immediately upgrading back to the broken release.
+If a package installation failed, restore a consistent set of packages before you rebuild. With working repositories, `pacman -Syu "$kernel"` upgrades the whole system and reinstalls the selected kernel.
 
-Once the package set and parameters agree, run `limine-mkinitcpio`. Inspect `/boot/limine.conf` and verify the referenced images exist on the mounted ESP. Only if the EFI loader also needs repair, run `limine-install --fallback` after preserving any other loader at `/boot/EFI/BOOT/BOOTX64.EFI`. This EFI fallback path is independent of a kernel’s fallback initramfs. See [limine-tool](https://github.com/CatOS-dev/limine-tool) for both operations.
+If the new kernel caused the failure, use a root snapshot that predates the update or follow [Arch package downgrades](https://wiki.archlinux.org/title/Downgrading_packages) to restore matching cached packages. Hold off on upgrading back to the broken release.
+
+Once the packages and boot parameters agree, run `limine-mkinitcpio`. Check that each image listed in `/boot/limine.conf` exists on the mounted ESP.
+
+Run `limine-install --fallback` only if the EFI loader needs repair. Back up any other loader at `/boot/EFI/BOOT/BOOTX64.EFI` first. The firmware uses this fallback path to find a loader. The kernel's fallback initramfs is a separate image. See [limine-tool](https://github.com/CatOS-dev/limine-tool) for both operations.
 
 If any command fails, keep the recovery environment open. After successful repair from live media, leave the chroot with `exit`, then run the following from the USB.
 
@@ -154,7 +176,7 @@ Reboot only after both commands succeed. Repeat the [first-boot checks](#verify-
 
 ## Restore from Snapper
 
-[Setup](../linux/arch/snapshots.sh) configures root and home independently and disables timeline creation. Inspect actual snapshots before relying on them. The scripts do not install a Limine snapshot synchronisation service. A missing snapshot menu does not imply that snapshots are absent.
+[Setup](../linux/arch/snapshots.sh) configures root and home separately and turns off timeline snapshots. Check which snapshots exist before you rely on them. Setup doesn't install a service to sync snapshots with Limine, so Snapper may have snapshots even when the boot menu lists none.
 
 ### Recover one file
 
@@ -166,15 +188,17 @@ sudo snapper -c root status 42..0
 sudo snapper -c root diff 42..0 /etc/greetd/config.toml
 ```
 
-If that is the file you intend to revert, save the current copy first, then run `sudo snapper -c root undochange 42..0 /etc/greetd/config.toml`. For personal files use `sudo snapper -c home list` and inspect the corresponding file under `/home/.snapshots/<number>/snapshot/`. Copy it to a separate location for comparison. See the [Snapper manual](https://man.archlinux.org/man/snapper.8.en) for selective restoration.
+To revert `/etc/greetd/config.toml`, save the current file first. Then run `sudo snapper -c root undochange 42..0 /etc/greetd/config.toml` with your snapshot number.
+
+For personal files, run `sudo snapper -c home list`. Find the file under `/home/.snapshots/<number>/snapshot/` and copy it elsewhere for comparison. See the [Snapper manual](https://man.archlinux.org/man/snapper.8.en) for selective restores.
 
 ### Restore the root subvolume
 
 The kernel selects `subvol=@` explicitly. Changing the Btrfs default alone will not switch root. A [Btrfs snapshot](https://btrfs.readthedocs.io/en/latest/btrfs-subvolume.html) excludes nested subvolumes and the ESP. Restoring an old root therefore also requires checking home, snapshot storage and the boot images.
 
-These steps assume the sibling `@home` layout above, Snapper storage nested at `@/.snapshots` and no other nested data subvolumes. If home is nested, or you mount separate subvolumes for package data, logs or snapshots, **stop here** and plan their mounts separately using the [Arch Snapper guide](https://wiki.archlinux.org/title/Snapper). A root switch can otherwise hide those directories.
+Continue only if `@home` sits alongside `@` and `@/.snapshots` is the only nested data subvolume under `@`. If home sits inside `@` or you mount separate subvolumes for package data, logs or snapshots, **stop here**. Switching root may hide those directories. Plan their mounts first with the [Arch Snapper guide](https://wiki.archlinux.org/title/Snapper).
 
-1. From live media, follow [Mount the installed system](#mount-the-installed-system) through the top-level mount only. Check free space, the snapshot list and the selected snapshot’s fstab. Confirm the snapshot predates the failure and contains the expected kernel and Limine tools.
+1. From live media, follow [Mount the installed system](#mount-the-installed-system) through the top-level mount only. Check free space, the snapshot list and the selected snapshot's fstab. Confirm the snapshot predates the failure and contains the expected kernel and Limine tools.
 
    ```sh
    btrfs filesystem usage /mnt
@@ -195,7 +219,7 @@ These steps assume the sibling `@home` layout above, Snapper storage nested at `
    ls -la /mnt/@restored/{boot,home,.snapshots}
    ```
 
-3. Expect `ro=false`. The clone’s `.snapshots` must be an empty placeholder. Keep the previous root and move the original snapshot store into the replacement. Run each command separately and stop if any fails. If the second rename fails, move `@previous` back to `@` before continuing.
+3. Check that `ro=false` and that the clone's `.snapshots` directory is empty. The commands below keep the previous root and move the snapshot store into the replacement. Run each command separately. Stop if any fails. If the second rename fails, move `@previous` back to `@` before continuing.
 
    ```sh
    rmdir /mnt/@restored/.snapshots
@@ -207,6 +231,12 @@ These steps assume the sibling `@home` layout above, Snapper storage nested at `
 
 4. Verify `@/.snapshots` contains the original history and `@home` is intact. If the snapshot store move fails, it remains under `@previous`. Resolve that before booting. Resume [mounting the installed root](#mount-the-installed-system) at `umount /mnt`, enter the chroot and [rebuild the kernel images](#repair-the-kernel-and-loader) for the restored packages. The ESP still contains the previous boot files.
 
-**To undo the switch**, return to the live USB with only the Btrfs top level mounted at `/mnt`. Verify the locations of both roots and the snapshot store. If the store moved, move it back to `@previous/.snapshots` with `mv --no-copy -T` before renaming the roots. Rename the unsuccessful `@` to an unused name, then rename `@previous` to `@`. Verify the mounts and rebuild the boot images for that root again.
-
 Keep `@previous` until boot, user data and both `snapper -c root list` and `snapper -c home list` have been verified. Snapshots on the same disk cannot replace an external backup.
+
+### Undo a root switch
+
+Boot the live USB and mount only the Btrfs top level at `/mnt`. Locate both roots and the snapshot store before you rename anything.
+
+1. If you moved the store, use `mv --no-copy -T` to move it back to `@previous/.snapshots` first.
+2. Rename the unsuccessful `@` to an unused name. Rename `@previous` to `@`.
+3. Verify the mounts and rebuild the boot images for that root.

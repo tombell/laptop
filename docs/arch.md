@@ -2,7 +2,7 @@
 
 For a fresh disk or an unbootable system, start with [Arch installation and recovery](arch-recovery.md).
 
-Use an installed Arch system with a regular sudo user. Run the OS profile once for the hardware, then the user profile from a logged-in session **before rebooting**. For routine desktop changes, skip straight to [user setup](#user-setup).
+Log in to Arch as a regular user with sudo access. Run the OS profile for your laptop, then **run the user profile before rebooting**. For desktop changes, go straight to [user setup](#user-setup).
 
 ## Check the disk layout first
 
@@ -25,7 +25,7 @@ Review the current boot configuration and keep recovery media available. Setup w
 
 ## OS setup
 
-Choose the command matching the hardware. Ensure your configured repositories can supply the [machine packages](../linux/arch/packages), particularly the T2 packages. The profile uses your existing pacman repositories.
+Choose the command for your laptop. Setup uses the repositories you already have in pacman. Check that they carry the [packages for your machine](../linux/arch/packages), especially the T2 packages.
 
 | Command | Kernel | Hardware configuration |
 | --- | --- | --- |
@@ -35,12 +35,14 @@ Choose the command matching the hardware. Ensure your configured repositories ca
 The [OS profile](../profiles/arch/os.sh) runs these steps in order.
 
 1. Check the mounts and resolve the root LUKS UUID before changing packages.
-2. Update Arch, configure makepkg, install build dependencies and build yay if missing. Combine the common, desktop and hardware lists for pacman, then for the AUR.
-3. Resolve the UUID again, write Limine defaults and mkinitcpio modules and hooks, then merge the managed menu settings. Check the selected kernel, installed kernels and fallback entries for the expected encrypted root parameters before building entries and installing Limine.
+2. Update Arch and configure makepkg. Build yay if it's missing. Install packages from the common, desktop and hardware lists with pacman first and then yay.
+3. Read the LUKS UUID again. Write the Limine defaults and mkinitcpio configuration, then merge the menu settings. Check the encrypted root parameters for the selected kernel, all installed kernels and their fallback entries. Build the entries and install Limine.
 4. Create missing Snapper configurations for root and home, then apply the [snapshot settings](../linux/arch/snapshots.sh).
 5. Configure networking, zram, Bluetooth, power profiles, hardware services and [greetd](../linux/arch/login-manager.sh). The initial session starts Hyprland through uwsm. The fallback prompt uses fish.
 
-[Network setup](../linux/arch/network.sh) preserves custom networkd definitions it detects, but still enables iwd, networkd and resolved and points `/etc/resolv.conf` at the resolved stub. Plan for connectivity changes if running remotely. [Zram setup](../linux/arch/zram.sh) preserves existing generator settings. The supplied default uses half of RAM up to 4 GiB.
+If you're connected over SSH, plan for a possible disconnect. [Network setup](../linux/arch/network.sh) keeps custom networkd definitions it finds. It still enables iwd, networkd and resolved and points `/etc/resolv.conf` at the resolved stub.
+
+[Zram setup](../linux/arch/zram.sh) keeps existing generator settings. The default uses half of RAM, up to 4 GiB.
 
 ## User setup
 
@@ -51,11 +53,15 @@ systemctl --user show-environment >/dev/null
 ./setup arch user
 ```
 
-The [user profile](../profiles/arch/user.sh) applies the `arch` dotfiles, configures GNOME Keyring, installs the custom Iosevka font, applies GTK settings and enables PipeWire and WirePlumber. It then sets up [SSH keys](README.md#ssh-keys-on-macos-and-arch), fish and mise. If the session check fails, log in locally as the user and retry.
+If the session check fails, log in locally as the desktop user and retry.
+
+The [user profile](../profiles/arch/user.sh) applies the `arch` dotfiles and configures GNOME Keyring. It installs the custom Iosevka font, applies GTK settings and enables PipeWire and WirePlumber. It then sets up [SSH keys](README.md#ssh-keys-on-macos-and-arch), fish and mise.
 
 ### Updating the custom font
 
-[Font setup](../linux/shared/fonts.sh) checks the downloaded ZIP against `FONT_SHA256` before extraction. When updating `FONT_VERSION`, copy the matching ZIP digest from the [custom Homebrew cask](https://github.com/tombell/homebrew-formulae/blob/HEAD/Casks/font-iosevka-custom.rb) for that release. Update both values together. If verification fails, check the release and archive before retrying. A matching installed version skips the download.
+[Font setup](../linux/shared/fonts.sh) skips the download if the installed version matches. Otherwise it checks the ZIP against `FONT_SHA256` before extraction.
+
+Update `FONT_VERSION` and `FONT_SHA256` together. Copy the ZIP digest for that release from the [custom Homebrew cask](https://github.com/tombell/homebrew-formulae/blob/HEAD/Casks/font-iosevka-custom.rb). If verification fails, check the release and archive before retrying.
 
 ## Verify and rerun
 
@@ -67,4 +73,9 @@ systemctl --user is-active pipewire.socket pipewire-pulse.socket wireplumber.ser
 
 Expect root and home Snapper configurations, enabled system services and active user audio units. On the MacBook also check `systemctl is-enabled t2fanrd`.
 
-If boot configuration fails, **resolve it before rebooting**. Inspect `/etc/default/limine` and use `limine-entry-tool --get-cmdline linux` and `limine-entry-tool --get-cmdline linux-fallback` (substitute `linux-t2` and `linux-t2-fallback` on the MacBook). Check the entry named in the error too. Expect `rd.luks.name=<LUKS UUID>=root` and `root=/dev/mapper/root`. Resolve conflicting overrides or legacy `cryptdevice=` and `cryptkey=` parameters, then rerun the matching OS profile. User setup alone cannot repair boot entries.
+**Fix boot errors before rebooting.** User setup can't repair boot entries.
+
+1. Inspect `/etc/default/limine` and the entry named in the error.
+2. Run `limine-entry-tool --get-cmdline linux` and `limine-entry-tool --get-cmdline linux-fallback`. On the MacBook, use `linux-t2` and `linux-t2-fallback` instead.
+3. Check for `rd.luks.name=<LUKS UUID>=root` and `root=/dev/mapper/root`. Resolve conflicting overrides and remove any legacy `cryptdevice=` or `cryptkey=` parameters.
+4. Rerun the OS profile for your laptop.

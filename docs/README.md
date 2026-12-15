@@ -1,6 +1,6 @@
 # Setup guides
 
-Start with the [checkout instructions](../README.md#get-started). Run commands from `~/.laptop` as your regular user with sudo access. Use `./setup --help` to list the supported commands.
+[Clone the repository](../README.md#get-started), then run `./setup` from `~/.laptop` as your regular user. You'll need sudo access. Run `./setup --help` for the full command list.
 
 | Goal | Guide |
 | --- | --- |
@@ -12,7 +12,7 @@ Start with the [checkout instructions](../README.md#get-started). Run commands f
 
 ## Check prerequisites
 
-Insert `preflight` after `./setup` to check one profile without provisioning it. Choose the command matching the machine and stage. Check Arch user setup after OS setup, and check backups after macOS setup.
+Add `preflight` after `./setup` to check a profile before you run it. On Arch, finish system setup before you check the user profile. On a Mac, finish macOS setup before you check backups.
 
 | Example | Checks |
 | --- | --- |
@@ -22,13 +22,15 @@ Insert `preflight` after `./setup` to check one profile without provisioning it.
 | `./setup preflight debian rpi` | ARM Debian, apt, systemd tools, Python, the pi group, dotfiles and sudo |
 | `./setup preflight backups brighid` | macOS, backup executables, GUI session and 1Password CLI when credentials are missing |
 
-The same machine names work as in regular setup. Run as your regular user. Mac and Pi setup checks use `sudo -v`, which can prompt and refresh the sudo timestamp. Arch OS checks use sudo to read the LUKS UUID. Preflight does not install packages, clone dotfiles, read secrets from 1Password, connect to backup repositories or load jobs.
+Use the same machine name as for setup. On Macs and the Pi, `sudo -v` may prompt for your password and refresh your sudo credentials. On Arch, the system check uses sudo to read the LUKS UUID.
 
-Exit status 0 means the checks passed, with any warnings shown above the success message. Invalid arguments return 2. For a failed prerequisite, fix the first reported problem and rerun the check. Then remove `preflight` to run setup. A successful check cannot guarantee that downloads, repository access or later configuration will succeed.
+Preflight leaves packages, dotfiles and scheduled jobs alone. It doesn't fetch secrets from 1Password, test downloads or connect to backup repositories.
+
+Preflight returns 0 if the checks pass, even if it prints warnings. It returns 2 for invalid arguments. If a check fails, fix the first problem and try again. Remove `preflight` when you're ready to run setup.
 
 ## Install packages only
 
-Use these commands to apply package list changes on a machine that already has its package managers. Run one command for the intended machine. To check prerequisites first, insert `preflight`, for example `./setup preflight packages arch macbook`. Linux checks may prompt for sudo.
+Choose the command for your machine. You need the package managers listed below. To check first, run the command with `preflight`, as in `./setup preflight packages arch macbook`. Linux checks may prompt for sudo.
 
 | Command | Behaviour |
 | --- | --- |
@@ -37,72 +39,82 @@ Use these commands to apply package list changes on a machine that already has i
 | `./setup packages arch thinkpad` or `./setup packages arch macbook` | Install common, desktop and hardware packages with pacman and yay |
 | `./setup packages debian rpi` | Refresh the apt index and install the Pi package list |
 
-Homebrew must already be installed. Bundle can upgrade dependencies. The chosen role applies only to this run and leaves the saved role and computer name alone. Arch requires pacman and yay. Keep the system up to date separately. The command uses the current pacman databases and skips the full OS profile’s system upgrade and edits to pacman and makepkg settings.
+Homebrew Bundle may upgrade dependencies. The role you select applies to this run only. Setup leaves the saved role and computer name alone.
 
-Package managers still run their normal hooks. Setup skips bootloader configuration, service setup, dotfiles, shell changes, credentials and preferences. Removing an entry from a list does not request its removal from the machine.
+On Arch, pacman uses its current package databases. Run system upgrades separately. The package command leaves pacman and makepkg settings alone.
+
+Package managers still run their usual hooks. Setup skips the bootloader, services, dotfiles, login shell, credentials and preferences. Removing a package from a list leaves it installed.
 
 ## Check an existing machine
 
-Run `./setup doctor` from your regular login session after setup or when checking for configuration drift. It reports each check and a pass/fail count. It does not use sudo, change settings, load jobs, fetch secrets or run backups.
+Run `./setup doctor` in your regular login session. It prints each result and totals the passes and failures. It runs without sudo and leaves your settings and jobs alone. It never fetches secrets or runs a backup.
 
-On macOS it reads LocalHostName. On Arch it checks DMI hardware information for Apple or ThinkPad hardware. ARM Debian uses the Pi profile. To select a profile explicitly, run `./setup doctor` with one of the names below.
+Doctor reads `LocalHostName` on macOS and the hardware vendor and model on Arch. It selects the Pi profile on ARM Debian. To override detection, pass a profile name, as in `./setup doctor thinkpad`.
 
 | Profiles | Checks |
 | --- | --- |
 | All | Expected rcm profile and fish login shell |
 | `pyra`, `mythra`, `brighid` | Computer names, saved role, Homebrew and Brewfile dependencies |
-| `pyra`, `brighid` | Each expected backup LaunchAgent has a plist and is loaded in the user’s GUI session |
+| `pyra`, `brighid` | Backup LaunchAgent files and jobs in your desktop session |
 | `thinkpad`, `macbook` | Installed Arch packages, enabled system services and active user audio and keyring services |
 | `rpi` | Debian packages, enabled and active Pi-hole timer, and a nonempty export archive |
 
-Macs and Arch laptops also check SSH key ownership and permissions and run `mise ls --missing --offline` from the home directory. A loaded job or existing archive does not establish that the latest backup succeeded. See the [backup logs](backups.md#verify-and-troubleshoot) or [Pi export checks](raspberry-pi.md#verify-the-pi-hole-export) to investigate.
+On Macs and Arch laptops, doctor also checks who owns the SSH keys and their permissions. It runs `mise ls --missing --offline` in your home directory.
 
-Exit status 0 means all checks passed. Status 1 indicates failed checks or an undetected or incompatible machine. Status 2 means invalid arguments. To investigate a failed Brewfile check, run `brew bundle check --no-upgrade --verbose --file macos/Brewfile` from the repository root.
+A backup job may be loaded even if its last run failed. An archive may be out of date. Check the [backup logs](backups.md#verify-and-troubleshoot) or [Pi export timestamp](raspberry-pi.md#verify-the-pi-hole-export).
+
+Doctor returns 0 when all checks pass and 2 for invalid arguments. It returns 1 if a check fails or it can't identify the machine or use the requested profile.
+
+If the Brewfile check fails, run `brew bundle check --no-upgrade --verbose --file macos/Brewfile` from the repository root to see which packages need attention.
 
 ## How setup runs
 
-[`setup`](../setup) selects a script in [profiles](../profiles). Each profile loads [bootstrap.sh](../common/bootstrap.sh), resolves the repository root and runs its steps in order. Most steps are sourced into the same Bash process and depend on variables or functions set by the profile. Run the entry point instead of invoking those files directly.
+[`setup`](../setup) selects a [profile](../profiles). The profile loads [bootstrap.sh](../common/bootstrap.sh) to find the repository root. It then runs the steps in order. Use `./setup` because most steps share the profile's Bash variables and functions.
 
-A failed command can leave earlier changes in place. There is no global dry run or rollback. For unexpected command failures, the profile reports the active stage, source location and exit status on standard error. For example, `Error: Mac configuration failed (profiles/macos.sh:29, exit status 1)` points to the line to inspect. Check the preceding tool output for the cause, then choose the narrowest applicable rerun below.
+Setup has no global dry run or rollback. If a step fails, earlier changes stay in place. **If the bootloader step fails, check the [Arch guide](arch.md) before rebooting.**
 
-The shared error handler omits command text and arguments. Tools may still print their own diagnostics. A subshell failure can point to its caller, and Bash 3.2 may report both a failing function and its pipeline. Usage errors and explicit prerequisite checks keep their own messages. Check the [Arch guide](arch.md) before rebooting after a bootloader failure.
+For unexpected failures, setup prints the stage, file, line number and exit status to standard error. A message like `Error: Mac configuration failed (profiles/macos.sh:29, exit status 1)` tells you where to look. Read the output just above it for the cause.
+
+The error handler leaves out the command and its arguments. Individual tools may print their own diagnostics. A subshell error may point to the caller. Bash 3.2 sometimes reports both the failed function and its pipeline. Usage and prerequisite errors have their own messages.
 
 ## Linux configuration writes
 
-The [Linux installer](../linux/shared/config.sh) stages each file in its destination directory. A rename replaces an existing file only after the write and checks succeed. For networkd and zram defaults, a hard link publishes the file only if the destination is still free. A custom file or symlink created during setup takes precedence.
+The [Linux installer](../linux/shared/config.sh) writes each file to a temporary path in the destination directory. After the checks pass, it renames the file into place. For networkd and zram defaults, it uses a hard link so an existing file or symlink takes precedence, even if you create it during setup.
 
-Arch checks shell syntax for Limine defaults and mkinitcpio, required sections in the supplied network and zram templates, and TOML syntax for greetd using Python. On the Pi, setup checks Python syntax before replacing the exporter and runs `systemd-analyze verify` on the service and timer before installing either unit.
+On Arch, Bash checks the syntax of the Limine defaults and mkinitcpio files. Setup checks the network and zram templates for required sections. Python parses the greetd configuration as TOML.
 
-Each file is independent. If a later step fails, earlier replacements remain in place. Syntax checks cannot confirm that a machine will boot or that a service will start. Follow the platform guide before rebooting or retrying.
+On the Pi, setup checks the exporter's Python syntax before replacing it. It runs `systemd-analyze verify` on the service and timer before installing either unit.
+
+Setup replaces one file at a time. If the next file fails validation, the previous replacement stays in place. Use the platform guide to check the boot entries or services before you restart.
 
 ## Dotfiles and shell
 
-[Dotfiles setup](../common/rcm.sh) clones [tombell/dotfiles](https://github.com/tombell/dotfiles) when `~/.dotfiles` is absent. It leaves an existing checkout at its current revision. Update it yourself before setup if you need newer profiles.
+[Setup](../common/rcm.sh) clones [tombell/dotfiles](https://github.com/tombell/dotfiles) if `~/.dotfiles` is missing. Update an existing checkout yourself before setup if you need newer profiles.
 
-The expected target of `~/.rcrc` is `~/.dotfiles/.rcm/<profile>`. Macs use the lowercase host name, both Arch laptops use `arch`, and the Pi uses `rpi`. If setup reports a conflict, inspect `ls -l ~/.rcrc` and reconcile the existing configuration before retrying. Setup leaves a conflicting file or link alone.
+Setup links `~/.rcrc` to `~/.dotfiles/.rcm/<profile>`. Use the lowercase computer name on Macs, `arch` on either Arch laptop and `rpi` on the Pi. If a different file or link already exists, setup leaves it alone. Run `ls -l ~/.rcrc` and resolve the conflict before retrying.
 
-To sync links without repeating machine setup, preview with `lsrc -F`, then run `rcup` on macOS or Arch, or `rcup -K` on the Pi. Full setup also rebuilds the bat theme cache and sets fish as the login shell. Start a new login session to pick up the shell change.
+Preview links with `lsrc -F`. To apply them, run `rcup` on macOS or Arch and `rcup -K` on the Pi. Full setup also rebuilds the bat theme cache and sets fish as your login shell. Log out and back in to start fish.
 
 ## SSH keys on macOS and Arch
 
-[SSH setup](../common/ssh.sh) reads missing files from the **Personal** SSH key item in the **Personal** 1Password vault. It uses the `private key` and `public key` fields for `~/.ssh/Personal` and `~/.ssh/Personal.pub`. See [1Password sign-in](backups.md#sign-in-to-1password) for terminal access.
+[SSH setup](../common/ssh.sh) fills in missing key files using the `Personal` item in the `Personal` 1Password vault. It copies `private key` to `~/.ssh/Personal` and `public key` to `~/.ssh/Personal.pub`. See [Sign in to 1Password](backups.md#sign-in-to-1password) for terminal access.
 
-Existing files are retained. If only one file exists, check that it belongs to the same key before rerunning. Setup sets the directory mode to 700, the private key to 600 and the public key to 644. A rerun does not rotate an existing pair.
+Setup keeps existing keys. If you have only one file, check that it matches the key in 1Password before you rerun setup. Setup sets permissions to `700` for `~/.ssh`, `600` for the private key and `644` for the public key.
 
 ## Validate package lists
 
-Run `python3 -B checks/packages.py` from the repository root, or run [`bin/check`](../bin/check). The [validator](../checks/packages.py) reads the Linux lists before setup removes duplicates. It reports all problems together, including both locations for duplicate entries and pacman/AUR conflicts.
+Run `python3 -B checks/packages.py` from the repository root or use [`bin/check`](../bin/check). The [validator](../checks/packages.py) reads the original Linux lists and reports all errors at once. For duplicates and conflicts between pacman and the AUR, it shows both file locations.
 
-Each Arch machine combines `common`, `desktop` and its own hardware directory. A package can appear in both hardware directories. Keep both `pacman.txt` and `aur.txt` in each directory even when empty. Debian’s `apt.txt` is checked separately.
+Both Arch profiles use `common` and `desktop`. Each adds its own hardware directory, so the same package may appear in both hardware directories. Keep `pacman.txt` and `aur.txt` in each directory, even when empty. The validator checks Debian's `apt.txt` separately.
 
-Use one bare package name per line. Blank lines, surrounding whitespace and `#` comments are allowed. Put package manager options elsewhere. The check runs offline and does not establish whether a package is available in a repository.
+List one package per line without command options. The reader ignores blank lines, surrounding whitespace and `#` comments. Validation runs offline, so it can't tell you whether a repository carries a package.
 
 ## Changing the scripts
 
-Edit the relevant profile to change step order. Package selections live in the [Brewfile](../macos/Brewfile), [Arch lists](../linux/arch/packages) and [Pi list](../linux/debian/packages/apt.txt). Linux lists accept one package per line. The shared reader strips comments and blank lines, trims whitespace and removes duplicates.
+Change the order of steps in the [profile](../profiles). Edit package selections in the [Brewfile](../macos/Brewfile), [Arch lists](../linux/arch/packages) or [Pi list](../linux/debian/packages/apt.txt). Setup removes duplicate Linux packages before installation.
 
 Run [`bin/check`](../bin/check) before committing. The [GitHub Actions workflow](../.github/workflows/check.yml) runs the same command on Ubuntu and macOS for pushes and pull requests. It requires Bash, ShellCheck, shfmt, Ruby and Python 3.
 
-Checks cover shell linting and formatting, Ruby syntax in the Brewfile, Python syntax in the Pi-hole exporter, local Markdown links and headings, and setup behaviour. External URLs are skipped.
+The checks lint shell scripts and verify their formatting. They check the Brewfile's Ruby syntax, the Pi-hole exporter's Python syntax and the Linux package lists. The tests cover setup behaviour and local Markdown links and headings. They skip external URLs.
 
-The behavioural tests use Python 3’s standard library. Run just the tests with `python3 -B -m unittest discover -s tests -v`. Each test gets a temporary home and a restricted command path. The tests exercise shell scripts with stand-ins for external commands and parse generated LaunchAgent files directly. They do not install packages or boot a machine.
+Run the tests alone with `python3 -B -m unittest discover -s tests -v`. They use Python's standard library. Setup tests use temporary home directories and stand-ins for external commands. They inspect the generated LaunchAgent files without installing packages or booting a machine.

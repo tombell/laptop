@@ -1,8 +1,10 @@
 # macOS setup
 
-Install the Command Line Tools with `xcode-select --install` if needed. Wait for installation to finish and check `xcode-select -p`. Full Xcode is optional. The [shell step](../macos/shell.sh) expects fish at `/opt/homebrew/bin/fish`. Check that prefix before using this profile on a Mac with an existing Homebrew installation.
+On a new Mac, run `xcode-select --install`. Wait for the Command Line Tools to finish installing, then run `xcode-select -p` to check the path. Full Xcode is optional.
 
-Choose one command. The choice changes the Mac’s name as well as the software it receives.
+If you already use Homebrew, check its prefix first. The [shell step](../macos/shell.sh) expects fish at `/opt/homebrew/bin/fish`.
+
+Choose the profile that matches the Mac. It sets the computer name and determines which apps Homebrew installs.
 
 | Command | Computer name | Brewfile role | Dotfiles profile |
 | --- | --- | --- | --- |
@@ -12,16 +14,17 @@ Choose one command. The choice changes the Mac’s name as well as the software 
 
 ## What changes
 
-1. The [profile](../profiles/macos.sh) records the role in `~/.config/laptop/machine` and sets `ComputerName`, `HostName` and `LocalHostName`. These changes happen before dotfiles checks.
-2. [Homebrew setup](../macos/homebrew.sh) installs Homebrew if needed and runs the [Brewfile](../macos/Brewfile). Both roles get the shared tools and apps. Personal Macs also get the window manager, hotkey daemon and desktop apps. The mini gets `transmission-cli`.
-3. Setup registers fish in `/etc/shells`, changes the login shell and applies [dotfiles and SSH keys](README.md#dotfiles-and-shell). Have 1Password ready for the first run.
-4. [macOS defaults](../macos/defaults.sh) applies personal preferences, including hiding desktop widgets, disabling automatic text substitutions and setting the screen saver idle time to zero. Setup restarts Dock and Finder if either exported preference domain changed. It then runs `mise install` if available.
+1. The [profile](../profiles/macos.sh) saves the role in `~/.config/laptop/machine` and sets `ComputerName`, `HostName` and `LocalHostName`. It does this before checking your dotfiles.
+2. [Setup](../macos/homebrew.sh) installs Homebrew if needed and runs the [Brewfile](../macos/Brewfile). Both roles get the shared tools and apps. Personal Macs also get the window manager, hotkey daemon and desktop apps. The mini gets `transmission-cli`.
+3. Setup adds fish to `/etc/shells` and makes it your login shell. Have 1Password ready when setup applies your [dotfiles and SSH keys](README.md#dotfiles-and-shell).
+4. The [preferences script](../macos/defaults.sh) hides desktop widgets, turns off automatic text substitutions and sets the screen saver idle time to zero. If Dock or Finder preferences change, it restarts both apps.
+5. Setup runs `mise install` if mise is available.
 
-If Homebrew is missing, setup downloads the current installer over HTTPS into a temporary directory. Setup stops if the transfer fails, the file is empty or Bash rejects its syntax. The installer follows upstream HEAD and has no pinned checksum.
+For a new Homebrew installation, setup downloads the installer over HTTPS to a temporary directory. It stops if the download fails, the file is empty or Bash finds a syntax error. Setup uses the latest installer on the upstream default branch without a pinned checksum.
 
 ## Check or reapply packages
 
-From `~/.laptop`, check the recorded role, local name and bundle after signing in again.
+Log out and back in, then run these checks from `~/.laptop`. Compare the role and local name with the table above.
 
 ```sh
 cat ~/.config/laptop/machine
@@ -29,6 +32,8 @@ scutil --get LocalHostName
 brew bundle check --file macos/Brewfile
 ```
 
-To apply package changes alone, run `./setup packages macos pyra` (substitute `mythra` or `brighid` as appropriate). This passes the selected role to Homebrew for the current run. The Brewfile reads `HOMEBREW_LAPTOP_MACHINE` first, then the saved role. If the wrong apps appear, check both values. A full profile rerun also reapplies naming and preferences.
+To update packages on Pyra, run `./setup packages macos pyra`. Use `mythra` or `brighid` on the other Macs. The command sets the role for that run only.
+
+If Homebrew picks the wrong apps, check `HOMEBREW_LAPTOP_MACHINE` first. The Brewfile uses the saved role only when that variable is unset. A full setup rerun also resets the computer name and preferences.
 
 Pyra and Brighid have a separate [backup setup](backups.md). Mythra has no backup profile.

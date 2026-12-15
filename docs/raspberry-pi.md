@@ -1,16 +1,18 @@
 # Raspberry Pi setup
 
-Use a Debian-based Pi with systemd, sudo access and the `pi` group. The backup workflow expects SSH access as `pi@rpi.local` from Brighid. Configure Pi-hole separately so `/usr/bin/pihole-FTL` is available for exports. Homebridge and its daily instance backups also require separate setup.
+Use a Debian-based Pi with systemd, sudo access and the `pi` group. For backups, make sure Brighid can connect to `pi@rpi.local` over SSH.
+
+Install Pi-hole separately. The exporter needs `/usr/bin/pihole-FTL`. Set up Homebridge and its daily instance backups separately too.
 
 ```sh
 ./setup debian rpi
 ```
 
-The [Pi profile](../profiles/rpi.sh) updates the apt index and installs the [package list](../linux/debian/packages/apt.txt) when it contains packages. It sets fish as the login shell, installs the [export service and timer](../linux/debian/backups.sh), then applies the [`rpi` dotfiles](README.md#dotfiles-and-shell) with `rcup -K`. It does not provision an SSH key from 1Password.
+The [Pi profile](../profiles/rpi.sh) refreshes the apt index and installs the [listed packages](../linux/debian/packages/apt.txt) unless the list is empty. It sets fish as your login shell and installs the [export service and timer](../linux/debian/backups.sh). It then applies the [`rpi` dotfiles](README.md#dotfiles-and-shell) with `rcup -K`. The Pi profile skips SSH key setup.
 
 ## Verify the Pi-hole export
 
-The [persistent timer](../linux/debian/backups/rpi-pihole-export.timer) runs daily at **05:30 Europe/London** and can catch up after downtime. To produce an archive immediately and check the schedule, run these commands on the Pi.
+The [timer](../linux/debian/backups/rpi-pihole-export.timer) runs daily at 05:30 London time. If the Pi was off, the timer catches up when it starts again. Run these commands on the Pi to check the schedule and create an archive now.
 
 ```sh
 systemctl list-timers rpi-pihole-export.timer
@@ -18,6 +20,8 @@ sudo systemctl start rpi-pihole-export.service
 sudo ls -l /var/lib/rpi-backup/teleporter.zip
 ```
 
-The [Python exporter](../linux/debian/backups/rpi-pihole-export) creates a temporary export, requires one ZIP containing both `pihole.toml` and `gravity.db`, and checks ZIP integrity before replacing the previous archive. The result belongs to `root:pi` with mode 0640. Each successful run replaces the local copy. [Brighid’s backup job](backups.md) handles the scheduled backup separately.
+The [exporter](../linux/debian/backups/rpi-pihole-export) runs Teleporter in a temporary directory. It expects one ZIP file with both `pihole.toml` and `gravity.db`. It checks the ZIP for corruption before replacing the previous archive.
 
-If the service fails, inspect `sudo journalctl -u rpi-pihole-export.service -n 50`. Check that Pi-hole is installed and that the archive timestamp advanced after retrying. An older valid ZIP can still be present after a failed export.
+The Pi keeps one local copy with owner `root:pi` and mode `0640`. [Brighid's backup job](backups.md) runs on its own schedule.
+
+If the export fails, the previous ZIP may still be there. Read the service log with `sudo journalctl -u rpi-pihole-export.service -n 50` and check that Pi-hole is installed. After you retry, check that the timestamp on `teleporter.zip` has changed.

@@ -1,14 +1,14 @@
 # Mac backups
 
-After [macOS setup](macos.md) on Pyra or Brighid, install the backup jobs:
+Finish [macOS setup](macos.md) on Pyra or Brighid. Before you run the backup command, [check the T5 and SSH connections](#prepare-the-drives-and-ssh-connections) and review the [1Password sign-in options](#sign-in-to-1password).
 
 ```sh
 ./setup backups pyra     # or: ./setup backups brighid
 ```
 
-The backup scripts come from the dotfiles. This command writes any missing credentials under `~/.config/*-backup` from 1Password, loads the daily LaunchAgents, and checks that each repository opens. Existing nonempty credential files are kept. Empty files are replaced. Rerun it after fixing a failed check.
+The backup scripts come from your dotfiles. Setup fetches credentials from 1Password for missing or empty files under `~/.config/*-backup`. It keeps files that already contain credentials. It then loads the daily LaunchAgents and checks access to each repository.
 
-It reads these items from the `Backups` vault. Set `BACKUP_1PASSWORD_VAULT` to use another vault.
+Setup reads these items from the `Backups` vault. Set `BACKUP_1PASSWORD_VAULT` to use a different vault.
 
 | Item | Fields | Used by |
 | --- | --- | --- |
@@ -16,22 +16,30 @@ It reads these items from the `Backups` vault. Set `BACKUP_1PASSWORD_VAULT` to u
 | `Pi T5 restic repository`, `Pi B2 restic repository` | `password` | Brighid |
 | `Pyra T5 restic repository`, `Pyra B2 restic repository` | `password` | Pyra |
 | `Backblaze B2 App Key` | `Key ID`, `Application key` | Pyra and Brighid |
-| `Backup health checks` | `Brighid T5`, `Brighid B2`, `Pi` (Pigeon ping URLs) | Brighid |
+| `Backup health checks` | `Brighid T5`, `Brighid B2`, `Pi` for the Pigeon ping URLs | Brighid |
 
-Pyra's jobs connect to `brighid.local`, and Brighid's jobs connect to `rpi.local`. Both use strict host key checking. When a host is missing from `~/.ssh/known_hosts`, setup shows its ED25519 fingerprint and asks before trusting it. Compare the fingerprint with the output of `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on that host. The checks need Brighid's T5 mounted and unlocked, SSH from Pyra to `brighid.local`, and SSH from Brighid to `pi@rpi.local`. On the [Pi](raspberry-pi.md), `./setup debian rpi` installs the daily Pi-hole Teleporter export. Set up Pi-hole, Homebridge, and Homebridge's daily instance backups yourself.
+## Prepare the drives and SSH connections
+
+Mount and unlock the T5 on Brighid. Check that Pyra can reach `brighid.local` over SSH and that Brighid can reach `pi@rpi.local`.
+
+Both connections use strict host key checking. If a host is missing from `~/.ssh/known_hosts`, setup shows its ED25519 fingerprint. Run `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the destination host. Accept the key only if the fingerprints match.
+
+On the [Pi](raspberry-pi.md), `./setup debian rpi` schedules the daily Pi-hole Teleporter export. Set up Pi-hole, Homebridge and Homebridge's daily instance backups separately.
 
 ## Sign in to 1Password
 
-When the 1Password app's CLI integration is on, setup uses it, and the approval prompt appears on that Mac's screen. Otherwise `op signin` asks for your account password in the terminal. Use the terminal sign-in for a headless Brighid over SSH:
+With 1Password CLI integration on, the approval prompt appears on the Mac's screen. With it off, `op signin` asks for your account password in the terminal.
 
-- Leave **Settings → Developer → Integrate with 1Password CLI** off in the app, or run `set -x OP_BIOMETRIC_UNLOCK_ENABLED false` first.
-- On a fresh machine, run `op account add` once. It asks for your sign-in address, email, Secret Key, and password.
-- Sign in with `op signin | source` in fish before running setup, or let setup sign in for you. The session ends after 30 idle minutes.
-- Use an interactive session such as `ssh brighid`. Without a terminal, `op signin` fails with `operation not supported by device`.
+To sign in to Brighid over SSH without access to its screen, follow these steps.
+
+1. Open an interactive session with `ssh brighid`. Without a terminal, `op signin` fails with `operation not supported by device`.
+2. In the 1Password app, open Settings, then Developer. Leave "Integrate with 1Password CLI" off, or run `set -x OP_BIOMETRIC_UNLOCK_ENABLED false` in fish.
+3. On a new Mac, run `op account add` once. Enter your sign-in address, email, Secret Key and password.
+4. In fish, run `op signin | source` or let setup sign in for you. The session expires after 30 minutes of inactivity.
 
 ## Daily jobs
 
-The [backup profile](../profiles/backups.sh) expects the backup commands in `~/.local/bin` and restic on the path. It installs per-user LaunchAgents under `~/Library/LaunchAgents`. Times use the Mac’s local clock. The Pi export uses a separate [systemd timer](raspberry-pi.md#verify-the-pi-hole-export).
+The [backup profile](../profiles/backups.sh) looks for the scripts in `~/.local/bin` and for `restic` on your `PATH`. It writes LaunchAgents to `~/Library/LaunchAgents`. Each Mac uses its own local time. The Pi runs its export on a separate [systemd timer](raspberry-pi.md#verify-the-pi-hole-export).
 
 | Mac | Time | LaunchAgent label | Command |
 | --- | --- | --- | --- |
@@ -43,9 +51,9 @@ The [backup profile](../profiles/backups.sh) expects the backup commands in `~/.
 
 ## Verify and troubleshoot
 
-Setup loads jobs into the user’s GUI domain before checking access. When connecting over SSH, make sure the account also has a graphical login session on that Mac. A failed repository check can leave the jobs loaded.
+Log in to the Mac's desktop with the account that runs the jobs, even if you run setup over SSH. Setup loads the jobs into that desktop session before it checks repository access. Jobs may stay loaded after a failed check.
 
-For example, inspect the Pi job on Brighid from fish.
+To inspect the Pi job, run these commands in fish on Brighid.
 
 ```fish
 launchctl print gui/(id -u)/local.rpi-backup
@@ -53,6 +61,8 @@ tail -n 50 ~/Library/Logs/rpi-backup/stderr.log
 tail -n 50 ~/Library/Logs/rpi-backup/stdout.log
 ```
 
-For other jobs use the label from the table and drop the `local.` prefix for the log directory. Logs appear when the job runs.
+For another job, use its label from the table. Drop the `local.` prefix to get the log directory name. The logs appear when the job runs.
 
-The setup checks read each restic repository’s configuration with `cat config`. Brighid also tests noninteractive SSH to the Pi. These checks do not create a snapshot or test a restore. If a check fails, run the command printed in the warning from your home directory to see its full error. Check the mount, SSH access and credentials, then rerun the matching setup command. An unchanged, loaded job is left alone.
+Setup runs `cat config` against each restic repository. Brighid also tests SSH access to the Pi without a password prompt. These checks don't create a snapshot or test a restore.
+
+If a check fails, run the command from the warning in your home directory to see the full error. Check the T5 mount, SSH access and credentials. Fix the problem and rerun setup. Setup skips any job that is already loaded with the same configuration.
