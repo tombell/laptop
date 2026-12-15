@@ -4,74 +4,70 @@
 
 # laptop
 
-Setup scripts for my Macs, Arch laptops and Raspberry Pi.
-
-[Setup guides](docs/README.md) · [macOS](docs/macos.md) · [Arch Linux](docs/arch.md) · [Raspberry Pi](docs/raspberry-pi.md) · [Backups](docs/backups.md)
+I use these scripts to install packages and apply my settings on my Macs, Arch laptops and Raspberry Pi.
 
 ## Get started
 
-Start with a working OS, internet access, Git, and sudo access. Run setup as your regular user. These scripts apply my personal settings.
+Start with an installed operating system, internet access and Git. Run setup as your regular user with sudo access.
 
-Both Arch profiles expect x86_64 UEFI boot, a FAT EFI system partition mounted at `/boot`, and Btrfs subvolume `@` mounted at `/` on a directly mapped LUKS volume. Snapper also needs a separate Btrfs subvolume at `/home`, either nested or mounted there.
+On a new Mac, run `xcode-select --install` and wait for the Command Line Tools to finish installing.
 
-On a fresh Mac, install the Command Line Tools first:
+On Arch, check the [disk layout](docs/arch.md#check-the-disk-layout-first) before you run setup. Both laptops boot in x86_64 UEFI mode with a FAT EFI partition at `/boot`. They use Btrfs directly on a LUKS mapping, with the `@` subvolume at `/`. Snapper needs a separate subvolume at `/home`, either nested or mounted there.
 
-```sh
-xcode-select --install
-```
-
-Clone the repository, or use your existing checkout:
+If you already have a checkout, skip the clone.
 
 ```sh
 git clone https://github.com/tombell/laptop.git ~/.laptop
 cd ~/.laptop
 ```
 
+Update `~/.dotfiles` if you already have it. On macOS and Arch, have 1Password ready for SSH key setup.
+
 ## Run setup
 
-To check prerequisites first, insert `preflight` before any command below, for example `./setup preflight macos pyra`. The [preflight guide](docs/README.md#check-prerequisites) explains what each check covers and when sudo can prompt.
+Choose the command for your machine. To [check prerequisites](docs/README.md#check-prerequisites) before making changes, add `preflight` after `./setup`, as in `./setup preflight macos pyra`. Some checks prompt for sudo.
 
-| Machine                          | Command                    |
-| -------------------------------- | -------------------------- |
-| Personal Mac (`Pyra`)            | `./setup macos pyra`       |
-| Personal Mac (`Mythra`)          | `./setup macos mythra`     |
-| Mac mini (`Brighid`)             | `./setup macos brighid`    |
-| ThinkPad (`thinkpad`)            | `./setup arch os thinkpad` |
-| MacBook Air (T2) (`mythra`)      | `./setup arch os macbook`  |
-| Raspberry Pi (`rpi`)             | `./setup debian rpi`       |
+| Machine | System | Command |
+| --- | --- | --- |
+| Pyra | [macOS](docs/macos.md) | `./setup macos pyra` |
+| Mythra | [macOS](docs/macos.md) | `./setup macos mythra` |
+| Brighid, Mac mini | [macOS](docs/macos.md) | `./setup macos brighid` |
+| ThinkPad | [Arch Linux](docs/arch.md) | `./setup arch os thinkpad` |
+| Mythra, T2 MacBook Air | [Arch Linux](docs/arch.md) | `./setup arch os macbook` |
+| Raspberry Pi | [Debian](docs/raspberry-pi.md) | `./setup debian rpi` |
 
-On either Arch laptop, finish with user setup before rebooting:
+**On either Arch laptop, run `./setup arch user` before rebooting.** You can rerun it later to reapply your desktop settings.
 
-```sh
-./setup arch user
-```
+On macOS, setup names the Mac and saves its role in `~/.config/laptop/machine`. The Brewfile uses that role to choose packages.
 
-Have your 1Password account ready for SSH key setup on macOS and Arch. Follow the prompts, then start a new login session when setup finishes.
-
-On macOS, setup sets the computer name and records the machine role in `~/.config/laptop/machine` for the Brewfile.
-
-To reapply your Arch user settings later, run `./setup arch user` again. Run `./setup --help` to see all setup commands.
-
-## Install packages only
-
-On a configured machine, run `./setup packages macos pyra`, `./setup packages arch thinkpad` or `./setup packages debian rpi` with the matching machine name. See [package maintenance](docs/README.md#install-packages-only) for prerequisites and update behaviour.
-
-The [Linux package checks](docs/README.md#validate-package-lists) require Python 3.
-
-## Check an existing machine
-
-Run `./setup doctor` as your regular user to check the current machine without applying changes. If detection fails, specify a profile, for example `./setup doctor thinkpad`. See [doctor checks](docs/README.md#check-an-existing-machine) for coverage and exit codes.
-
-## Sync dotfiles
-
-Setup links `~/.rcrc` to the matching profile in `~/.dotfiles/.rcm`. Update existing dotfiles checkouts before running setup. If a different `~/.rcrc` exists, setup stops and leaves it in place.
-
-For subsequent syncs, preview the links with `lsrc -F` and run `rcup` (`rcup -K` on the Pi). The dotfiles README covers migration without a full setup.
+Log out and back in when setup finishes. Run `./setup --help` for the full command list or see the [setup guides](docs/README.md).
 
 ## Set up backups
 
-After macOS setup, run `./setup backups pyra` or `./setup backups brighid` on the matching Mac. See the [backup guide](docs/backups.md) for the 1Password items, SSH access, schedules and checks.
+After macOS setup, run `./setup backups pyra` on Pyra or `./setup backups brighid` on Brighid. The [backup guide](docs/backups.md) lists the required 1Password items, SSH connections, daily schedules and checks.
 
-## Develop
+## Check an existing machine
 
-Run `bin/check` before committing. Install the shell tools with `brew install shellcheck shfmt` and ensure Ruby and Python 3 are available. See [development checks](docs/README.md#changing-the-scripts) for details.
+Run `./setup doctor` to check the current machine without changing it. If detection fails, name the profile explicitly with a command like `./setup doctor thinkpad`. See [what doctor checks](docs/README.md#check-an-existing-machine) for details and exit codes.
+
+## Install packages only
+
+Use the [package commands](docs/README.md#install-packages-only) to install software without reapplying your settings. Choose the command for your system and substitute your machine name.
+
+| System | Example |
+| --- | --- |
+| macOS | `./setup packages macos pyra` |
+| Arch Linux | `./setup packages arch thinkpad` |
+| Debian | `./setup packages debian rpi` |
+
+## Sync dotfiles
+
+Setup links `~/.rcrc` to your machine's profile in `~/.dotfiles/.rcm`. If a different `~/.rcrc` already exists, setup stops and leaves it alone.
+
+To sync later, preview the links with `lsrc -F`. Run `rcup` on macOS or Arch and `rcup -K` on the Pi. The [dotfiles README](https://github.com/tombell/dotfiles#readme) covers migration without a full setup.
+
+## Development
+
+Run [`bin/check`](docs/README.md#changing-the-scripts) before committing. It requires Ruby, Python 3, ShellCheck and shfmt. On macOS, install the shell tools with `brew install shellcheck shfmt`.
+
+To check only the [Linux package lists](docs/README.md#validate-package-lists), run `python3 -B checks/packages.py`.
